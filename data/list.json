@@ -1,7 +1,7 @@
 {
   "version": "2.3.0",
-  "updated_at": "2026-12-04 20:21 JST",
-  "total_items": 570,
+  "updated_at": "2026-12-04 20:29 JST",
+  "total_items": 614,
   "files": [
     {
       "path": "data/china2.json",
@@ -34,6 +34,10 @@
     {
       "path": "data/culture_01.json",
       "label": "文化史 [culture_01]（55件）"
+    },
+    {
+      "path": "data/greece1.json",
+      "label": "ギリシャ史 [greece1]（44件）"
     },
     {
       "path": "data/islam1.json",
