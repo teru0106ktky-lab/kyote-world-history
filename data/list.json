@@ -1,7 +1,7 @@
 {
   "version": "2.3.0",
-  "updated_at": "2026-12-04 20:32 JST",
-  "total_items": 658,
+  "updated_at": "2026-12-04 20:38 JST",
+  "total_items": 702,
   "files": [
     {
       "path": "data/china2.json",
@@ -58,6 +58,10 @@
     {
       "path": "data/rome1.json",
       "label": "ローマ史 [rome1]（44件）"
+    },
+    {
+      "path": "data/rome2.json",
+      "label": "ローマ史 [rome2]（44件）"
     },
     {
       "path": "data/treaties.json",
