@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WorldHist Master — 世界史マスター</title>
+  <meta name="description" content="共通テスト＆難関大二次対応・多軸フィルター搭載の世界史クイズ・単語カード・年代並べ替え・横断辞書PWA" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WorldHist" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elev: #111114;
+      --bg-card: rgba(24, 24, 27, 0.72);
+      --bg-card-solid: #18181b;
+      --bg-hover: rgba(39, 39, 42, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.38);
+      --accent-text: #34d399;
+
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.12);
+      --gold-border: rgba(245, 158, 11, 0.35);
+
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(244, 63, 94, 0.38);
+
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(16, 185, 129, 0.42);
+
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html[data-study-mode="todai"] {
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-border: rgba(99, 102, 241, 0.44);
+      --accent-text: #818cf8;
+    }
+
+    html.light {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-solid: #ffffff;
+      --bg-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      --accent-text: #059669;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    html.light[data-study-mode="todai"] {
+      --accent-text: #4f46e5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(600px 320px at 12% -5%, var(--accent-soft), transparent 70%),
+        radial-gradient(500px 280px at 90% 0%, rgba(245, 158, 11, 0.06), transparent 70%);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent-text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Study Mode Switch */
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+    .mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: currentColor;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .status-pill.warn { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+
+    /* Nav Tabs */
+    .nav-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-wrap::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      color: var(--accent-text);
+      border-bottom-color: var(--accent);
+    }
+    .nav-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 80px;
+    }
+
+    /* Glass Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Global Filter Bar */
+    .filter-panel {
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .filter-header {
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .filter-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .filter-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .ghost-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
+    .ghost-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+    .ghost-btn.danger-active {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .filter-body {
+      padding: 4px 15px 15px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filter-body.collapsed { display: none; }
+
+    .filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.selected {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+    .chip .c-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      opacity: 0.72;
+    }
+    .chip.century-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .select-pill {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 9px;
+      outline: none;
+      cursor: pointer;
+    }
+    .primary-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+    .primary-btn:active { transform: scale(0.98); }
+    .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Tags & Meta */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tag.era { font-family: var(--mono); color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
+    .tag.todai { color: var(--gold); background: var(--gold-soft); border-color: var(--gold-border); }
+    .tag.kyote { color: #34d399; background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); }
+    html.light .tag.kyote { color: #059669; }
+
+    /* Quiz View */
+    .quiz-card {
+      padding: 22px;
+    }
+    .quiz-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .progress-track {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .quiz-prompt-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-text);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .quiz-question {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.14s ease;
+      line-height: 1.5;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-border);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-idx {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .option-btn.correct {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+    .option-btn.correct .option-idx { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .option-btn.wrong {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+    .option-btn.wrong .option-idx { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Feedback / Insight Boxes */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.2s ease;
+    }
+    .trap-box {
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      font-size: 13px;
+    }
+    .trap-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .essay-grid {
+      display: grid;
+      gap: 9px;
+    }
+    .essay-block {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13px;
+    }
+    .essay-block-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-bottom: 3px;
+    }
+
+    /* Flashcards */
+    .fc-stage {
+      perspective: 1200px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .fc-card {
+      position: relative;
+      min-height: 360px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-solid);
+      box-shadow: var(--shadow);
+      padding: 26px 24px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .fc-card.swiping-left {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px var(--danger-soft), var(--shadow);
+    }
+    .fc-card.swiping-right {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 2px var(--ok-soft), var(--shadow);
+    }
+    .swipe-stamp {
+      position: absolute;
+      top: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+    .swipe-stamp.left { right: 16px; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .swipe-stamp.right { left: 16px; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+
+    .fc-front-main {
+      text-align: center;
+      margin: auto 0;
+      padding: 20px 0;
+    }
+    .fc-term {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+    .fc-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .fc-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .fc-actions {
+      max-width: 680px;
+      margin: 16px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .fc-btn {
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .fc-btn.review { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+    .fc-btn.master { color: var(--ok); border-color: var(--ok-border); background: var(--ok-soft); }
+    .fc-btn:hover { transform: translateY(-1px); }
+    .kbd-hint {
+      max-width: 680px;
+      margin: 10px auto 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* Timeline Quiz */
+    .tl-slots {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tl-slot {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tl-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .tl-slot.correct { border-style: solid; border-color: var(--ok-border); background: var(--ok-soft); }
+    .tl-slot.wrong { border-style: solid; border-color: var(--danger-border); background: var(--danger-soft); }
+    .tl-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .tl-pool {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tl-item-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .tl-item-btn:hover:not(:disabled) { border-color: var(--accent-border); background: var(--bg-hover); }
+    .tl-item-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* Dictionary */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .dict-list {
+      display: grid;
+      gap: 10px;
+    }
+    .dict-card {
+      padding: 15px 17px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: border-color 0.15s ease;
+    }
+    .dict-card:hover { border-color: var(--border-strong); }
+    .dict-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .dict-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .dict-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .dict-detail {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dict-card.open .dict-detail { display: flex; }
+
+    /* Data Management */
+    .data-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .data-section {
+      padding: 18px;
+    }
+    .data-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .data-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .source-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 13px;
+    }
+    .json-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      font-family: var(--mono);
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .json-textarea:focus { border-color: var(--accent); }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .banner-alert {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      font-size: 13px;
+      display: none;
+    }
+    .banner-alert.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 10px 12px; }
+      .container { padding: 14px 12px 72px; }
+      .quiz-card { padding: 16px; }
+      .quiz-question { font-size: 17px; }
+      .fc-term { font-size: 22px; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">WorldHist Master</div>
+          <div class="brand-sub" id="dbMetaSub">Loading JSON...</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="mode-switch" role="group" aria-label="学習モード切替">
+          <button class="mode-btn active" id="btnModeKyote" onclick="setStudyMode('kyote')">
+            <span class="dot"></span>共テモード
+          </button>
+          <button class="mode-btn" id="btnModeTodai" onclick="setStudyMode('todai')">
+            <span class="dot"></span>東大二次
+          </button>
+        </div>
+        <div class="status-pill" id="netStatusPill" title="同期ステータス">
+          <span class="dot" style="color:var(--ok)"></span><span id="netStatusText">SYNC</span>
+        </div>
+        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="ライト / ダーク切替" aria-label="テーマ切替">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-wrap" role="tablist">
+      <button class="nav-tab active" data-tab="quiz" onclick="switchTab('quiz')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        4択クイズ
+      </button>
+      <button class="nav-tab" data-tab="cards" onclick="switchTab('cards')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 9h10"/><path d="M7 13h6"/></svg>
+        単語カード
+      </button>
+      <button class="nav-tab" data-tab="timeline" onclick="switchTab('timeline')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        年代並べ替え
+      </button>
+      <button class="nav-tab" data-tab="dict" onclick="switchTab('dict')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        マイ辞書
+      </button>
+      <button class="nav-tab" data-tab="data" onclick="switchTab('data')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+        データ管理
+        <span class="nav-badge" id="mistakeNavBadge" style="display:none">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="banner-alert" id="localFileBanner">
+      <strong>ローカルファイル（file://）として開かれています：</strong>ブラウザの制限により <code>data/list.json</code> の自動読み込みがブロックされました。GitHub Pagesにアップロードするか、「データ管理」タブから <code>data/treaties.json</code> 等を直接読み込んでお試しください。
+    </div>
+
+    <!-- Global Multi-Axis Filter Panel -->
+    <section class="panel filter-panel" id="globalFilterPanel">
+      <div class="filter-header" onclick="toggleFilterPanel()">
+        <div class="filter-header-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>多軸フィルター（ジャンル・地域・時代・世紀）</span>
+        </div>
+        <div class="filter-header-right">
+          <span class="count-badge" id="filteredCountBadge">該当 0件</span>
+          <button class="ghost-btn" onclick="event.stopPropagation(); resetAllFilters()">リセット</button>
+          <svg id="filterChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="filter-body" id="filterBody">
+        <div class="filter-row">
+          <div class="filter-label">
+            <span>ジャンル・レベル</span>
+            <span id="activeLevelHint" class="mono"></span>
+          </div>
+          <div class="chip-group" id="domainChips"></div>
+          <div class="chip-group" id="subDomainChips" style="display:none; margin-top:4px"></div>
+        </div>
+
+        <div class="filter-row" id="categoryRow" style="display:none">
+          <div class="filter-label"><span>カテゴリー（複数選択可）</span></div>
+          <div class="chip-group" id="categoryChips"></div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-label"><span>地域（複数選択可）</span></div>
+          <div class="chip-group" id="regionChips"></div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-label"><span>大時代区分（複数選択可）</span></div>
+          <div class="chip-group" id="macroEraChips"></div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-label"><span>世紀ピンポイント（複数選択可）</span></div>
+          <div class="chip-group" id="centuryChips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: 4-Choice Quiz -->
+    <section id="view-quiz">
+      <div class="controls-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="quizFormatSelect" class="select-pill" onchange="startQuiz()">
+            <option value="mix">出題形式：ミックス</option>
+            <option value="summary_to_term">条約・出来事：内容 → 用語</option>
+            <option value="term_to_summary">条約・出来事：用語 → 内容</option>
+            <option value="work_to_figure">文化史：作品名 → 作者・人物</option>
+            <option value="culture_to_work">文化史：文化名 → 作品</option>
+            <option value="feature_to_work">文化史：特徴 → 作品・文化</option>
+          </select>
+          <button class="ghost-btn" id="quizMistakeOnlyBtn" onclick="toggleQuizMistakeOnly()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            ミス集中 (<span id="quizMistakeCount" class="mono">0</span>)
+          </button>
+        </div>
+        <button class="ghost-btn" onclick="startQuiz()">シャッフル再開始</button>
+      </div>
+      <div class="panel quiz-card" id="quizContainer"></div>
+    </section>
+
+    <!-- TAB 2: Flashcards -->
+    <section id="view-cards" style="display:none">
+      <div class="controls-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="ghost-btn" id="fcMistakeOnlyBtn" onclick="toggleFcMistakeOnly()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            要復習のみ (<span id="fcMistakeCount" class="mono">0</span>)
+          </button>
+          <button class="ghost-btn" id="fcShuffleBtn" onclick="toggleFcShuffle()">シャッフル</button>
+        </div>
+        <span class="mono" style="font-size:12px; color:var(--text-muted)" id="fcCounter">0 / 0</span>
+      </div>
+      <div id="fcContainer"></div>
+    </section>
+
+    <!-- TAB 3: Timeline Quiz -->
+    <section id="view-timeline" style="display:none">
+      <div class="controls-bar">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="tlCount3" onclick="setTlCount(3)">3問並べ替え</button>
+            <button class="mode-btn" id="tlCount4" onclick="setTlCount(4)">4問並べ替え</button>
+          </div>
+        </div>
+        <button class="ghost-btn" onclick="startTimeline()">次の問題へ</button>
+      </div>
+      <div class="panel quiz-card" id="timelineContainer"></div>
+    </section>
+
+    <!-- TAB 4: Dictionary -->
+    <section id="view-dict" style="display:none">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="dictSearchInput" class="search-input" placeholder="用語・人物・作品・西暦・論述キーワードで横断検索（例：1648、ハプスブルク、モスク、銀）..." oninput="renderDict()" />
+      </div>
+      <div class="controls-bar">
+        <span class="mono" style="font-size:12px; color:var(--text-muted)" id="dictCountLabel">0件表示</span>
+        <select id="dictSortSelect" class="select-pill" onchange="renderDict()">
+          <option value="year_asc">並び順：年代順（古い順）</option>
+          <option value="year_desc">並び順：年代順（新しい順）</option>
+          <option value="mistake_first">並び順：要復習・ミス優先</option>
+        </select>
+      </div>
+      <div class="dict-list" id="dictList"></div>
+    </section>
+
+    <!-- TAB 5: Data Management -->
+    <section id="view-data" style="display:none">
+      <div class="data-grid">
+        <div class="panel data-section">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            GitHub Pages 連携データ（data/list.json）
+          </h3>
+          <p class="data-desc"><code>data/list.json</code> に登録されたJSONを自動取得します。新しいジャンルをGitHubに追加したら「最新データを再取得」または再読み込みで即反映されます。</p>
+          <div class="source-list" id="remoteSourceList"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary-btn" onclick="loadRemoteData(true)">最新データを再取得</button>
+          </div>
+        </div>
+
+        <div class="panel data-section">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="18" y2="12"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
+            ローカルJSON 追加インポート（テスト・個人用）
+          </h3>
+          <p class="data-desc">NotebookLMで抽出したJSONを、GitHubへ上げる前にこの端末で即プレビュー・追加できます（ブラウザ内に保存）。</p>
+          <textarea id="localJsonPaste" class="json-textarea" placeholder='[{"domain": "中国史", "term": "...", ...}] を貼り付け'></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="primary-btn" onclick="importPastedJson()">貼り付けJSONを追加</button>
+            <label class="ghost-btn" style="padding:8px 12px; cursor:pointer;">
+              .jsonファイルを選択
+              <input type="file" accept=".json,.txt" multiple style="display:none" onchange="importJsonFiles(event)" />
+            </label>
+            <button class="ghost-btn" onclick="clearLocalAdditions()" id="btnClearLocal">ローカル追加分をリセット (<span id="localCountSpan" class="mono">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="panel data-section">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            学習履歴のバックアップ（iPhone / iPad / PC 移行用）
+          </h3>
+          <p class="data-desc">「要復習・ミスリスト」と「完璧マーク」をJSONファイルとして書き出し・復元できます。</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="ghost-btn" style="padding:8px 12px" onclick="exportProgress()">学習履歴を書き出す</button>
+            <label class="ghost-btn" style="padding:8px 12px; cursor:pointer;">
+              学習履歴を復元する
+              <input type="file" accept=".json" style="display:none" onchange="importProgress(event)" />
+            </label>
+            <button class="ghost-btn" style="padding:8px 12px; color:var(--danger); border-color:var(--danger-border)" onclick="resetProgress()">学習履歴を全消去</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== Storage Keys =====
+    const LS_MISTAKES = 'whm_v2_mistakes';
+    const LS_MASTERED = 'whm_v2_mastered';
+    const LS_LOCAL_DATA = 'whm_v2_local_items';
+    const LS_PREFS = 'whm_v2_prefs';
+
+    // ===== App State =====
+    let remoteItems = [];
+    let localItems = [];
+    let allItems = [];
+    let remoteSourcesMeta = [];
+
+    let mistakes = new Set(JSON.parse(localStorage.getItem(LS_MISTAKES) || '[]'));
+    let mastered = new Set(JSON.parse(localStorage.getItem(LS_MASTERED) || '[]'));
+
+    const prefs = JSON.parse(localStorage.getItem(LS_PREFS) || '{}');
+    let studyMode = prefs.studyMode || 'kyote'; // 'kyote' | 'todai'
+    let theme = prefs.theme || 'dark';
+    let activeTab = 'quiz';
+    let filterCollapsed = window.innerWidth < 640;
+
+    // Multi-axis Filter State
+    const filters = {
+      domain: 'all',          // 'all' | 'treaty' | '文化史' | dynamic domain
+      subDomain: 'all',       // for 文化史
+      levelOnlyKyote: studyMode === 'kyote',
+      categories: new Set(),
+      regions: new Set(),
+      macroEras: new Set(),
+      centuries: new Set()
+    };
+
+    // Quiz State
+    let quizQueue = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizMistakeOnly = false;
+    let currentQuizObj = null;
+
+    // Flashcard State
+    let fcList = [];
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let fcMistakeOnly = false;
+    let fcShuffled = false;
+
+    // Timeline State
+    let tlCount = 3;
+    let tlItems = [];
+    let tlPlaced = [];
+    let tlChecked = false;
+
+    // ===== Constants =====
+    const REGION_DEFS = [
+      { id: 'europe', label: 'ヨーロッパ' },
+      { id: 'med', label: '古代地中海' },
+      { id: 'islam', label: 'イスラーム・中東' },
+      { id: 'india', label: 'インド・南アジア' },
+      { id: 'east_asia', label: '東アジア' },
+      { id: 'russia', label: 'ロシア・ユーラシア' },
+      { id: 'latam', label: 'ラテンアメリカ・南米' },
+      { id: 'americas_global', label: 'アメリカ・国際' }
+    ];
+
+    const MACRO_ERAS = [
+      { id: 'bce', label: '紀元前', match: (y) => y < 0 },
+      { id: 'ancient', label: '古代 (1–5C)', match: (y) => y >= 1 && y <= 500 },
+      { id: 'medieval', label: '中世 (6–15C)', match: (y) => y >= 501 && y <= 1500 },
+      { id: 'early_mod', label: '近世 (16–18C)', match: (y) => y >= 1501 && y <= 1800 },
+      { id: 'modern_19', label: '近代 (19C)', match: (y) => y >= 1801 && y <= 1900 },
+      { id: 'contemp', label: '現代 (20C〜)', match: (y) => y >= 1901 }
+    ];
+
+    // ===== Helpers =====
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function saveState() {
+      localStorage.setItem(LS_MISTAKES, JSON.stringify([...mistakes]));
+      localStorage.setItem(LS_MASTERED, JSON.stringify([...mastered]));
+      localStorage.setItem(LS_PREFS, JSON.stringify({ studyMode, theme }));
+      updateBadges();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function getCenturyNum(y) {
+      if (typeof y !== 'number' || Number.isNaN(y) || y === 0) return null;
+      return y < 0 ? -Math.ceil(Math.abs(y) / 100) : Math.ceil(y / 100);
+    }
+
+    function formatCentury(c) {
+      return c < 0 ? `前${Math.abs(c)}C` : `${c}C`;
+    }
+
+    function classifyRegions(item) {
+      const text = [item.domain, item.sub_domain, item.region, item.culture_name, item.term, item.work, ...(item.tags || [])].join(' ');
+      const r = new Set();
+      if (/ギリシャ|ギリシア|アテネ|ヘレニズム|ローマ帝国|共和政ローマ|ビザンツ|コンスタンティノープル|アレクサンドリア|ニケーア|エフェソス|カルケドン|地中海/.test(text)) r.add('med');
+      if (/欧州|ヨーロッパ|フランス|ドイツ|イギリス|イングランド|スペイン|ポルトガル|イタリア|オーストリア|オランダ|スイス|ベルギー|フランク|神聖ローマ|ハプスブルク|プロイセン|ポーランド|バルカン|バチカン|EU|EEC|ECSC|ウェストファリア|ウィーン|ロカルノ|ミュンヘン/.test(text)) r.add('europe');
+      if (/イスラーム|イスラム|中東|オスマン|トルコ|アッバース|ウマイヤ|セルジューク|イル＝ハン|マムルーク|ペルシア|イラン|カージャール|バグダード|コルドバ|グラナダ|スワヒリ|アラブ|シリア|エジプト|パレスチナ/.test(text)) r.add('islam');
+      if (/インド|ガンダーラ|グプタ|ムガル|デリー|シク教|ウルドゥー|アジャンター|エローラ|サンスクリット|ヒンドゥー|ナーランダー/.test(text)) r.add('india');
+      if (/中国|清朝|唐|宋|明|元|漢|秦|春秋|戦国|日本|朝鮮|韓国|ベトナム|東アジア|南京|北京|下関|天津|満州/.test(text)) r.add('east_asia');
+      if (/ロシア|ソ連|ソヴィエト|ユーラシア|イリ|アイグン|ネルチンスク|クリミア|ヤルタ|ワルシャワ|ブレスト/.test(text)) r.add('russia');
+      if (/南米|ラテンアメリカ|メキシコ|ブラジル|ハイチ|インカ|アステカ|ボリバル|キューバ/.test(text)) r.add('latam');
+      if (/アメリカ合衆国|アメリカ|ワシントン|大西洋|サンフランシスコ|ポーツマス|不戦条約|国際連盟|国際連合|新大陸|太平洋/.test(text)) r.add('americas_global');
+      if (r.size === 0) r.add('americas_global');
+      return [...r];
+    }
+
+    function getTopGroup(item) {
+      if (item.domain === '文化史' || item.culture_name) return '文化史';
+      if (item.category === '条約・会議' || /条約|公会議|会議/.test(item.domain || '')) return '条約・公会議';
+      return item.domain || 'その他';
+    }
+
+    function normalizeItem(raw, idx, sourceLabel) {
+      const isCulture = raw.domain === '文化史' || Boolean(raw.culture_name && raw.work);
+      const yearNum = typeof raw.year_num === 'number' ? raw.year_num : parseInt(raw.year_num, 10) || 0;
+      const sortYear = typeof raw.sort_year === 'number' ? raw.sort_year : yearNum;
+      const title = isCulture ? (raw.work || raw.term || raw.culture_name) : (raw.term || raw.work);
+      const uid = raw.id || `${isCulture ? 'cul' : 'gen'}_${(title || idx).replace(/\s+/g, '')}_${yearNum}`;
+      return {
+        ...raw,
+        _id: uid,
+        _isCulture: isCulture,
+        _title: title,
+        _summary: isCulture ? (raw.features || raw.summary_card || '') : (raw.summary_card || raw.features || ''),
+        _year: yearNum,
+        _sortYear: sortYear,
+        _century: getCenturyNum(yearNum),
+        _regions: classifyRegions(raw),
+        _topGroup: getTopGroup(raw),
+        _source: sourceLabel || 'local'
+      };
+    }
+
+    function rebuildAllItems() {
+      const map = new Map();
+      for (const item of [...remoteItems, ...localItems]) {
+        map.set(item._id, item);
+      }
+      allItems = [...map.values()].sort((a, b) => a._sortYear - b._sortYear);
+      document.getElementById('dbMetaSub').textContent = `${allItems.length} ITEMS · PWA`;
+      document.getElementById('localCountSpan').textContent = localItems.length;
+      renderFilters();
+      updateBadges();
+      refreshActiveView();
+    }
+
+    function updateBadges() {
+      const validMistakes = [...mistakes].filter(id => allItems.some(i => i._id === id));
+      const cnt = validMistakes.length;
+      const navB = document.getElementById('mistakeNavBadge');
+      navB.textContent = cnt;
+      navB.style.display = cnt > 0 ? 'inline-block' : 'none';
+      document.getElementById('quizMistakeCount').textContent = cnt;
+      document.getElementById('fcMistakeCount').textContent = cnt;
+    }
+
+    // ===== Data Loading =====
+    async function loadRemoteData(forceNotice = false) {
+      const statusText = document.getElementById('netStatusText');
+      statusText.textContent = 'LOADING';
+      try {
+        const listRes = await fetch('./data/list.json', { cache: 'no-cache' });
+        if (!listRes.ok) throw new Error('list.json fetch failed');
+        const listData = await listRes.json();
+        const fileEntries = (listData.files || []).map(f => typeof f === 'string' ? { path: f, label: f } : f);
+
+        const loaded = [];
+        const meta = [];
+        await Promise.all(fileEntries.map(async (entry) => {
+          try {
+            const r = await fetch('./' + entry.path.replace(/^\.\//, ''), { cache: 'no-cache' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const arr = await r.json();
+            const norm = (Array.isArray(arr) ? arr : []).map((x, i) => normalizeItem(x, i, entry.path));
+            loaded.push(...norm);
+            meta.push({ path: entry.path, label: entry.label || entry.path, count: norm.length, ok: true });
+          } catch (err) {
+            meta.push({ path: entry.path, label: entry.label || entry.path, count: 0, ok: false });
+          }
+        }));
+
+        remoteItems = loaded;
+        remoteSourcesMeta = meta;
+        document.getElementById('localFileBanner').classList.remove('show');
+        statusText.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+        rebuildAllItems();
+        renderRemoteSourceList();
+        if (forceNotice) showToast(`最新データを同期しました（計 ${allItems.length}件）`);
+      } catch (err) {
+        statusText.textContent = 'LOCAL';
+        if (location.protocol === 'file:') {
+          document.getElementById('localFileBanner').classList.add('show');
+        }
+        remoteSourcesMeta = [];
+        rebuildAllItems();
+        renderRemoteSourceList();
+      }
+    }
+
+    function loadLocalAdditions() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_LOCAL_DATA) || '[]');
+        localItems = raw.map((x, i) => normalizeItem(x, i, 'ローカル追加'));
+      } catch (e) {
+        localItems = [];
+      }
+    }
+
+    // ===== Theme & Study Mode =====
+    function applyThemeAndMode() {
+      document.documentElement.classList.toggle('light', theme === 'light');
+      document.documentElement.classList.toggle('dark', theme !== 'light');
+      document.getElementById('iconSun').style.display = theme === 'dark' ? 'block' : 'none';
+      document.getElementById('iconMoon').style.display = theme === 'light' ? 'block' : 'none';
+
+      document.documentElement.setAttribute('data-study-mode', studyMode);
+      document.getElementById('btnModeKyote').classList.toggle('active', studyMode === 'kyote');
+      document.getElementById('btnModeTodai').classList.toggle('active', studyMode === 'todai');
+    }
+
+    function toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyThemeAndMode();
+      saveState();
+    }
+
+    function setStudyMode(mode) {
+      studyMode = mode;
+      filters.levelOnlyKyote = (mode === 'kyote');
+      applyThemeAndMode();
+      saveState();
+      renderFilters();
+      refreshActiveView();
+      showToast(mode === 'kyote' ? '共テモード：頻出事項＆ひっかけ対策に最適化' : '東大二次モード：全レベル＆論述視点を展開');
+    }
+
+    // ===== Multi-Axis Filter Engine =====
+    function getFilteredItems() {
+      return allItems.filter(item => {
+        if (filters.levelOnlyKyote && item.level && item.level !== '共テ必須') return false;
+        if (filters.domain !== 'all' && item._topGroup !== filters.domain) return false;
+        if (filters.domain === '文化史' && filters.subDomain !== 'all' && item.sub_domain !== filters.subDomain) return false;
+        if (filters.categories.size > 0 && !filters.categories.has(item.category || '')) return false;
+        if (filters.regions.size > 0 && !item._regions.some(r => filters.regions.has(r))) return false;
+        if (filters.macroEras.size > 0) {
+          const hit = [...filters.macroEras].some(eid => {
+            const def = MACRO_ERAS.find(m => m.id === eid);
+            return def && def.match(item._year);
+          });
+          if (!hit) return false;
+        }
+        if (filters.centuries.size > 0 && !filters.centuries.has(item._century)) return false;
+        return true;
+      });
+    }
+
+    function toggleFilterPanel() {
+      filterCollapsed = !filterCollapsed;
+      document.getElementById('filterBody').classList.toggle('collapsed', filterCollapsed);
+      document.getElementById('filterChevron').style.transform = filterCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function resetAllFilters() {
+      filters.domain = 'all';
+      filters.subDomain = 'all';
+      filters.levelOnlyKyote = false;
+      filters.categories.clear();
+      filters.regions.clear();
+      filters.macroEras.clear();
+      filters.centuries.clear();
+      renderFilters();
+      refreshActiveView();
+      showToast('フィルターをリセットしました');
+    }
+
+    function renderFilters() {
+      const filtered = getFilteredItems();
+      document.getElementById('filteredCountBadge').textContent = `該当 ${filtered.length}件`;
+      document.getElementById('activeLevelHint').textContent = filters.levelOnlyKyote ? '共テ必須のみ' : '全レベル';
+
+      // Top Domains
+      const domainCounts = new Map();
+      allItems.forEach(i => domainCounts.set(i._topGroup, (domainCounts.get(i._topGroup) || 0) + 1));
+      const domainEl = document.getElementById('domainChips');
+      let dHtml = `<button class="chip ${filters.domain==='all'?'selected':''}" onclick="setDomainFilter('all')">すべて <span class="c-num">${allItems.length}</span></button>`;
+      for (const [g, c] of domainCounts.entries()) {
+        dHtml += `<button class="chip ${filters.domain===g?'selected':''}" onclick="setDomainFilter('${escapeHtml(g)}')">${escapeHtml(g)} <span class="c-num">${c}</span></button>`;
+      }
+      dHtml += `<button class="chip ${filters.levelOnlyKyote?'selected':''}" style="margin-left:auto" onclick="toggleKyoteOnly()">共テ必須のみ</button>`;
+      domainEl.innerHTML = dHtml;
+
+      // Culture Sub-domains
+      const subEl = document.getElementById('subDomainChips');
+      if (filters.domain === '文化史') {
+        const subCounts = new Map();
+        allItems.filter(i => i._topGroup === '文化史').forEach(i => {
+          const sd = i.sub_domain || 'その他';
+          subCounts.set(sd, (subCounts.get(sd) || 0) + 1);
+        });
+        let sHtml = `<button class="chip ${filters.subDomain==='all'?'selected':''}" onclick="setSubDomainFilter('all')">全系統</button>`;
+        for (const [sd, c] of subCounts.entries()) {
+          sHtml += `<button class="chip ${filters.subDomain===sd?'selected':''}" onclick="setSubDomainFilter('${escapeHtml(sd)}')">${escapeHtml(sd)} <span class="c-num">${c}</span></button>`;
+        }
+        subEl.innerHTML = sHtml;
+        subEl.style.display = 'flex';
+      } else {
+        subEl.style.display = 'none';
+      }
+
+      // Dynamic Categories (shown when 2+ categories exist)
+      const catCounts = new Map();
+      allItems.forEach(i => { if (i.category) catCounts.set(i.category, (catCounts.get(i.category) || 0) + 1); });
+      const catRow = document.getElementById('categoryRow');
+      if (catCounts.size >= 2) {
+        catRow.style.display = 'flex';
+        document.getElementById('categoryChips').innerHTML = [...catCounts.entries()].map(([cat, c]) =>
+          `<button class="chip ${filters.categories.has(cat)?'selected':''}" onclick="toggleSetFilter('categories','${escapeHtml(cat)}')">${escapeHtml(cat)} <span class="c-num">${c}</span></button>`
+        ).join('');
+      } else {
+        catRow.style.display = 'none';
+      }
+
+      // Regions
+      const regCounts = new Map();
+      allItems.forEach(i => i._regions.forEach(r => regCounts.set(r, (regCounts.get(r) || 0) + 1)));
+      document.getElementById('regionChips').innerHTML = REGION_DEFS
+        .filter(r => (regCounts.get(r.id) || 0) > 0)
+        .map(r => `<button class="chip ${filters.regions.has(r.id)?'selected':''}" onclick="toggleSetFilter('regions','${r.id}')">${r.label} <span class="c-num">${regCounts.get(r.id)}</span></button>`)
+        .join('');
+
+      // Macro Eras
+      document.getElementById('macroEraChips').innerHTML = MACRO_ERAS.map(m => {
+        const cnt = allItems.filter(i => m.match(i._year)).length;
+        if (!cnt) return '';
+        return `<button class="chip ${filters.macroEras.has(m.id)?'selected':''}" onclick="toggleSetFilter('macroEras','${m.id}')">${m.label} <span class="c-num">${cnt}</span></button>`;
+      }).join('');
+
+      // Centuries
+      const centMap = new Map();
+      allItems.forEach(i => {
+        if (i._century !== null) centMap.set(i._century, (centMap.get(i._century) || 0) + 1);
+      });
+      const sortedCents = [...centMap.keys()].sort((a, b) => a - b);
+      document.getElementById('centuryChips').innerHTML = sortedCents.map(c =>
+        `<button class="chip century-chip ${filters.centuries.has(c)?'selected':''}" onclick="toggleCenturyFilter(${c})">${formatCentury(c)} <span class="c-num">${centMap.get(c)}</span></button>`
+      ).join('');
+    }
+
+    function setDomainFilter(val) {
+      filters.domain = val;
+      filters.subDomain = 'all';
+      renderFilters();
+      refreshActiveView();
+    }
+    function setSubDomainFilter(val) {
+      filters.subDomain = val;
+      renderFilters();
+      refreshActiveView();
+    }
+    function toggleKyoteOnly() {
+      filters.levelOnlyKyote = !filters.levelOnlyKyote;
+      renderFilters();
+      refreshActiveView();
+    }
+    function toggleSetFilter(key, val) {
+      if (filters[key].has(val)) filters[key].delete(val);
+      else filters[key].add(val);
+      renderFilters();
+      refreshActiveView();
+    }
+    function toggleCenturyFilter(c) {
+      if (filters.centuries.has(c)) filters.centuries.delete(c);
+      else filters.centuries.add(c);
+      renderFilters();
+      refreshActiveView();
+    }
+
+    // ===== Navigation =====
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['quiz', 'cards', 'timeline', 'dict', 'data'].forEach(t => {
+        document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
+      });
+      document.getElementById('globalFilterPanel').style.display = tab === 'data' ? 'none' : 'block';
+      refreshActiveView();
+    }
+
+    function refreshActiveView() {
+      if (activeTab === 'quiz') startQuiz();
+      else if (activeTab === 'cards') initFlashcards();
+      else if (activeTab === 'timeline') startTimeline();
+      else if (activeTab === 'dict') renderDict();
+      else if (activeTab === 'data') renderRemoteSourceList();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ===== TAB 1: 4-Choice Quiz =====
+    function toggleQuizMistakeOnly() {
+      quizMistakeOnly = !quizMistakeOnly;
+      document.getElementById('quizMistakeOnlyBtn').classList.toggle('danger-active', quizMistakeOnly);
+      startQuiz();
+    }
+
+    function buildQuestion(item, mode) {
+      let actualMode = mode;
+      if (mode === 'mix') {
+        if (item._isCulture) {
+          const choices = ['feature_to_work', 'culture_to_work'];
+          if (item.figure && item.figure.trim()) choices.push('work_to_figure');
+          actualMode = choices[Math.floor(Math.random() * choices.length)];
+        } else {
+          actualMode = Math.random() < 0.72 ? 'summary_to_term' : 'term_to_summary';
+        }
+      }
+
+      let promptLabel = '';
+      let questionText = '';
+      let correctText = '';
+      let pool = [];
+
+      const sameGroup = allItems.filter(x => x._id !== item._id && (item._isCulture ? x._isCulture : !x._isCulture));
+      const sameSub = sameGroup.filter(x => item._isCulture ? x.sub_domain === item.sub_domain : x.domain === item.domain);
+
+      if (actualMode === 'work_to_figure') {
+        if (!item._isCulture || !item.figure || !item.figure.trim()) return null;
+        promptLabel = `文化史・人物当て（${item.sub_domain || ''} / ${item.era}）`;
+        questionText = `作品・業績「${item.work}」（${item.culture_name}）に関わる人物は？`;
+        correctText = item.figure;
+        const figPool = [...new Set([...sameSub, ...sameGroup].map(x => x.figure).filter(f => f && f.trim() && f !== correctText))];
+        pool = shuffle(figPool).slice(0, 3);
+      } else if (actualMode === 'culture_to_work') {
+        if (!item._isCulture || !item.culture_name) return null;
+        promptLabel = `文化史・作品当て（${item.sub_domain || ''} / ${item.era}）`;
+        questionText = `「${item.culture_name}」を代表する作品・事項として最も適当なものは？`;
+        correctText = item.work;
+        const wPool = [...new Set([...sameSub, ...sameGroup].filter(x => x.culture_name !== item.culture_name).map(x => x.work).filter(w => w && w !== correctText))];
+        pool = shuffle(wPool).slice(0, 3);
+      } else if (actualMode === 'feature_to_work') {
+        if (!item._isCulture) return null;
+        promptLabel = `文化史・特徴から識別（${item.sub_domain || ''} / ${item.era}）`;
+        questionText = item._summary;
+        correctText = item.figure ? `${item.work}（${item.figure}）` : item.work;
+        const fPool = [...new Set([...sameSub, ...sameGroup].map(x => x.figure ? `${x.work}（${x.figure}）` : x.work).filter(t => t !== correctText))];
+        pool = shuffle(fPool).slice(0, 3);
+      } else if (actualMode === 'term_to_summary') {
+        promptLabel = `${item.domain}・内容選択（${item.era}）`;
+        questionText = `「${item._title}」の内容として最も適当なものはどれか？`;
+        correctText = item._summary;
+        const sPool = [...new Set([...sameSub, ...sameGroup, ...allItems].map(x => x._summary).filter(s => s && s !== correctText))];
+        pool = shuffle(sPool).slice(0, 3);
+      } else {
+        // summary_to_term
+        promptLabel = `${item.domain}・用語選択（${item.era}）`;
+        questionText = item._summary;
+        correctText = item._title;
+        const dList = (item.distractors || []).filter(d => d && d !== correctText);
+        const fallback = [...new Set([...sameSub, ...sameGroup, ...allItems].map(x => x._title).filter(t => t && t !== correctText && !dList.includes(t)))];
+        pool = [...dList.slice(0, 3)];
+        while (pool.length < 3 && fallback.length > 0) pool.push(fallback.shift());
+      }
+
+      if (pool.length < 3) return null;
+      const options = shuffle([correctText, ...pool.slice(0, 3)]);
+      return { item, promptLabel, questionText, correctText, options };
+    }
+
+    function startQuiz() {
+      const format = document.getElementById('quizFormatSelect').value;
+      let base = getFilteredItems();
+      if (quizMistakeOnly) base = base.filter(i => mistakes.has(i._id));
+
+      const built = [];
+      for (const item of shuffle(base)) {
+        const q = buildQuestion(item, format);
+        if (q) built.push(q);
+      }
+      quizQueue = built;
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const el = document.getElementById('quizContainer');
+      if (quizQueue.length === 0) {
+        el.innerHTML = `<div class="empty-state">条件に合う出題データがありません。<br>出題形式や多軸フィルターを少し広げてみてください。</div>`;
+        return;
+      }
+      if (quizIndex >= quizQueue.length) {
+        const pct = Math.round((quizScore / quizQueue.length) * 100);
+        el.innerHTML = `
+          <div style="text-align:center; padding:26px 10px;">
+            <div class="quiz-prompt-label">SESSION COMPLETE</div>
+            <div class="mono" style="font-size:44px; font-weight:700; color:var(--accent-text); margin:8px 0;">${pct}%</div>
+            <p style="color:var(--text-muted); margin-bottom:20px;">${quizQueue.length}問中 <strong class="mono" style="color:var(--text)">${quizScore}</strong> 問正解</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="primary-btn" onclick="startQuiz()">もう1周チャレンジ</button>
+              ${mistakes.size > 0 ? `<button class="ghost-btn danger-active" style="padding:9px 14px" onclick="quizMistakeOnly=true;document.getElementById('quizMistakeOnlyBtn').classList.add('danger-active');startQuiz()">ミスした問題だけ復習</button>` : ''}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const q = quizQueue[quizIndex];
+      currentQuizObj = q;
+      const pct = ((quizIndex) / quizQueue.length) * 100;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      el.innerHTML = `
+        <div class="quiz-progress">
+          <span class="mono">Q ${quizIndex + 1} / ${quizQueue.length}</span>
+          <span class="mono">SCORE: ${quizScore}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="meta-row" style="margin-bottom:10px">
+          <span class="tag era">${escapeHtml(q.item.era)}</span>
+          <span class="tag ${q.item.level==='共テ必須'?'kyote':'todai'}">${escapeHtml(q.item.level || '共テ必須')}</span>
+          ${q.item.region ? `<span class="tag">${escapeHtml(q.item.region)}</span>` : ''}
+        </div>
+        <div class="quiz-prompt-label">${escapeHtml(q.promptLabel)}</div>
+        <div class="quiz-question">${escapeHtml(q.questionText)}</div>
+        <div class="options-grid" id="quizOptions">
+          ${q.options.map((opt, idx) => `
+            <button class="option-btn" onclick="answerQuiz(${idx})">
+              <span class="option-idx">${letters[idx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`).join('')}
+        </div>
+        <div id="quizFeedbackArea"></div>
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = currentQuizObj;
+      const chosen = q.options[idx];
+      const isCorrect = chosen === q.correctText;
+
+      const btns = document.querySelectorAll('#quizOptions .option-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (q.options[i] === q.correctText) b.classList.add('correct');
+        else if (i === idx) b.classList.add('wrong');
+      });
+
+      if (isCorrect) {
+        quizScore++;
+        mastered.add(q.item._id);
+        if (quizMistakeOnly) mistakes.delete(q.item._id);
+      } else {
+        mistakes.add(q.item._id);
+      }
+      saveState();
+
+      const item = q.item;
+      const showDeep = studyMode === 'todai';
+      const deepHtml = buildDeepInsightsHtml(item);
+
+      document.getElementById('quizFeedbackArea').innerHTML = `
+        <div class="feedback-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <strong style="color:${isCorrect ? 'var(--ok)' : 'var(--danger)'}; font-size:15px;">
+              ${isCorrect ? '正解！' : '不正解 — 要復習リストに追加しました'}
+            </strong>
+            <span class="mono" style="font-size:12px; color:var(--text-muted)">${escapeHtml(item._title)}（${escapeHtml(item.era)}）</span>
+          </div>
+          <div style="font-size:13px; color:var(--text);">${escapeHtml(item._summary)}</div>
+          ${item.kyote_trap ? `
+            <div class="trap-box">
+              <div class="trap-title">共テひっかけ注意</div>
+              <div>${escapeHtml(item.kyote_trap)}</div>
+            </div>` : ''}
+          ${showDeep ? deepHtml : (deepHtml ? `
+            <div>
+              <button class="ghost-btn" onclick="this.nextElementSibling.style.display='grid'; this.style.display='none';">東大二次・論述ポイントを開く</button>
+              <div style="display:none; margin-top:8px">${deepHtml}</div>
+            </div>` : '')}
+          <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+            <button class="primary-btn" onclick="nextQuiz()">次の問題へ</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextQuiz() {
+      quizIndex++;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function buildDeepInsightsHtml(item) {
+      const blocks = [];
+      if (item.why_background) blocks.push({ t: '背景・原因（Why）', v: item.why_background });
+      if (item.foreign_relation) blocks.push({ t: '外国との関係・国際的影響', v: item.foreign_relation });
+      if (item.essay_point) blocks.push({ t: '東大二次・論述の視点', v: item.essay_point });
+      if (!blocks.length) return '';
+      return `<div class="essay-grid">${blocks.map(b => `
+        <div class="essay-block">
+          <div class="essay-block-title">${b.t}</div>
+          <div>${escapeHtml(b.v)}</div>
+        </div>`).join('')}</div>`;
+    }
+
+    // ===== TAB 2: Flashcards (Swipe + Keyboard) =====
+    function toggleFcMistakeOnly() {
+      fcMistakeOnly = !fcMistakeOnly;
+      document.getElementById('fcMistakeOnlyBtn').classList.toggle('danger-active', fcMistakeOnly);
+      initFlashcards();
+    }
+    function toggleFcShuffle() {
+      fcShuffled = !fcShuffled;
+      document.getElementById('fcShuffleBtn').classList.toggle('active', fcShuffled);
+      initFlashcards();
+    }
+
+    function initFlashcards() {
+      let base = getFilteredItems();
+      if (fcMistakeOnly) base = base.filter(i => mistakes.has(i._id));
+      fcList = fcShuffled ? shuffle(base) : base;
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const el = document.getElementById('fcContainer');
+      const counter = document.getElementById('fcCounter');
+      if (fcList.length === 0) {
+        counter.textContent = '0 / 0';
+        el.innerHTML = `<div class="panel empty-state">表示できる単語カードがありません。</div>`;
+        return;
+      }
+      if (fcIndex >= fcList.length) {
+        counter.textContent = `完了 (${fcList.length})`;
+        el.innerHTML = `
+          <div class="panel empty-state">
+            <div style="font-size:18px; font-weight:700; color:var(--text); margin-bottom:8px;">全 ${fcList.length} 枚のカードを周回完了！</div>
+            <p style="margin-bottom:18px">要復習マークしたカードだけもう1周すると定着が一気に跳ね上がります。</p>
+            <button class="primary-btn" onclick="initFlashcards()">最初からもう1周</button>
+          </div>`;
+        return;
+      }
+
+      const item = fcList[fcIndex];
+      counter.textContent = `${fcIndex + 1} / ${fcList.length}`;
+      const deepHtml = buildDeepInsightsHtml(item);
+      const isMistake = mistakes.has(item._id);
+
+      const frontBody = `
+        <div class="meta-row">
+          <span class="tag era">${escapeHtml(item.era)}</span>
+          <span class="tag">${escapeHtml(item._topGroup)}</span>
+          ${item.sub_domain ? `<span class="tag">${escapeHtml(item.sub_domain)}</span>` : ''}
+          ${isMistake ? `<span class="tag" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)">要復習</span>` : ''}
+        </div>
+        <div class="fc-front-main">
+          <div class="fc-term">${escapeHtml(item._title)}</div>
+          ${item._isCulture && item.culture_name ? `<div class="fc-sub">${escapeHtml(item.culture_name)}${item.figure ? ' / ' + escapeHtml(item.figure) : ''}</div>` : (item.region ? `<div class="fc-sub">${escapeHtml(item.region)}</div>` : '')}
+        </div>
+        <div class="fc-hint">タップまたは Space キーで裏面を表示</div>
+      `;
+
+      const backBody = `
+        <div>
+          <div class="meta-row" style="margin-bottom:12px;">
+            <span class="tag era">${escapeHtml(item.era)}</span>
+            <strong style="font-size:15px">${escapeHtml(item._title)}</strong>
+          </div>
+          ${item._isCulture && item.figure ? `<div style="font-size:13px; color:var(--accent-text); font-weight:600; margin-bottom:6px;">人物：${escapeHtml(item.figure)} / 文化：${escapeHtml(item.culture_name)}</div>` : ''}
+          <div style="font-size:14px; line-height:1.65; margin-bottom:12px;">${escapeHtml(item._summary)}</div>
+          ${item.kyote_trap ? `<div class="trap-box" style="margin-bottom:10px;"><div class="trap-title">共テひっかけ注意</div><div>${escapeHtml(item.kyote_trap)}</div></div>` : ''}
+          ${studyMode === 'todai' ? deepHtml : (deepHtml ? `
+            <div onclick="event.stopPropagation()">
+              <button class="ghost-btn" onclick="this.nextElementSibling.style.display='grid'; this.style.display='none';">二次・論述ポイントを見る</button>
+              <div style="display:none; margin-top:8px">${deepHtml}</div>
+            </div>` : '')}
+        </div>
+        <div class="fc-hint" style="margin-top:14px">左スワイプ＝要復習 ／ 右スワイプ＝完璧</div>
+      `;
+
+      el.innerHTML = `
+        <div class="fc-stage">
+          <div class="fc-card" id="activeFcCard" onclick="flipFlashcard()">
+            <span class="swipe-stamp left" id="stampLeft">要復習</span>
+            <span class="swipe-stamp right" id="stampRight">完璧！</span>
+            ${fcFlipped ? backBody : frontBody}
+          </div>
+        </div>
+        <div class="fc-actions">
+          <button class="fc-btn review" onclick="markFlashcard(false)">← 要復習</button>
+          <button class="fc-btn master" onclick="markFlashcard(true)">完璧 →</button>
+        </div>
+        <div class="kbd-hint">Shortcuts: [Space] 裏返す · [←] 要復習 · [→] 完璧</div>
+      `;
+
+      bindCardSwipe();
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    }
+
+    function markFlashcard(isMastered) {
+      if (fcIndex >= fcList.length) return;
+      const item = fcList[fcIndex];
+      if (isMastered) {
+        mastered.add(item._id);
+        mistakes.delete(item._id);
+      } else {
+        mistakes.add(item._id);
+        mastered.delete(item._id);
+      }
+      saveState();
+      fcIndex++;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function bindCardSwipe() {
+      const card = document.getElementById('activeFcCard');
+      if (!card) return;
+      let startX = 0, startY = 0, dx = 0, dragging = false;
+
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dragging = true;
+        card.style.transition = 'none';
+      }, { passive: true });
+
+      card.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const curX = e.touches[0].clientX;
+        const curY = e.touches[0].clientY;
+        dx = curX - startX;
+        if (Math.abs(curY - startY) > Math.abs(dx) && Math.abs(dx) < 16) return;
+        const rot = dx * 0.04;
+        card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+        const sl = document.getElementById('stampLeft');
+        const sr = document.getElementById('stampRight');
+        if (dx < -35) {
+          card.classList.add('swiping-left');
+          card.classList.remove('swiping-right');
+          if (sl) sl.style.opacity = Math.min(1, Math.abs(dx) / 90);
+          if (sr) sr.style.opacity = 0;
+        } else if (dx > 35) {
+          card.classList.add('swiping-right');
+          card.classList.remove('swiping-left');
+          if (sr) sr.style.opacity = Math.min(1, Math.abs(dx) / 90);
+          if (sl) sl.style.opacity = 0;
+        } else {
+          card.classList.remove('swiping-left', 'swiping-right');
+          if (sl) sl.style.opacity = 0;
+          if (sr) sr.style.opacity = 0;
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.22s ease';
+        if (dx < -85) {
+          markFlashcard(false);
+        } else if (dx > 85) {
+          markFlashcard(true);
+        } else {
+          card.style.transform = '';
+          card.classList.remove('swiping-left', 'swiping-right');
+          const sl = document.getElementById('stampLeft');
+          const sr = document.getElementById('stampRight');
+          if (sl) sl.style.opacity = 0;
+          if (sr) sr.style.opacity = 0;
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (activeTab !== 'cards') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); markFlashcard(false); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); markFlashcard(true); }
+    });
+
+    // ===== TAB 3: Timeline Quiz =====
+    function setTlCount(n) {
+      tlCount = n;
+      document.getElementById('tlCount3').classList.toggle('active', n === 3);
+      document.getElementById('tlCount4').classList.toggle('active', n === 4);
+      startTimeline();
+    }
+
+    function startTimeline() {
+      const pool = shuffle(getFilteredItems().filter(i => i._year !== 0));
+      const picked = [];
+      const usedYears = new Set();
+      for (const item of pool) {
+        if (!usedYears.has(item._sortYear)) {
+          usedYears.add(item._sortYear);
+          picked.push(item);
+          if (picked.length === tlCount) break;
+        }
+      }
+      tlItems = shuffle(picked);
+      tlPlaced = [];
+      tlChecked = false;
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const el = document.getElementById('timelineContainer');
+      if (tlItems.length < tlCount) {
+        el.innerHTML = `<div class="empty-state">並べ替えに必要な件数（異なる年代の ${tlCount}件）が不足しています。<br>フィルターを少し広げてみてください。</div>`;
+        return;
+      }
+      const correctOrder = [...tlItems].sort((a, b) => a._sortYear - b._sortYear);
+      const isAllCorrect = tlChecked && tlPlaced.every((it, idx) => it._id === correctOrder[idx]._id);
+
+      let slotsHtml = '';
+      for (let i = 0; i < tlCount; i++) {
+        const it = tlPlaced[i];
+        let cls = 'tl-slot';
+        if (it) cls += ' filled';
+        if (tlChecked && it) {
+          cls += (it._id === correctOrder[i]._id) ? ' correct' : ' wrong';
+        }
+        slotsHtml += `
+          <div class="${cls}" onclick="removeTlSlot(${i})">
+            <span class="tl-num">${i + 1}</span>
+            <div style="flex:1">
+              ${it ? `
+                <div style="font-weight:600; font-size:14px">${escapeHtml(it._title)}</div>
+                ${tlChecked ? `<div class="mono" style="font-size:12px; color:var(--accent-text); margin-top:2px">${escapeHtml(it.era)}</div>` : `<div style="font-size:12px; color:var(--text-muted)">${escapeHtml(it._topGroup)}</div>`}
+              ` : `<span style="font-size:13px; color:var(--text-dim)">${i === 0 ? '最も古い出来事を選択' : (i === tlCount - 1 ? '最も新しい出来事を選択' : `${i+1}番目に古い出来事を選択`)}</span>`}
+            </div>
+            ${it && !tlChecked ? `<span style="font-size:11px; color:var(--text-dim)">戻す</span>` : ''}
+          </div>`;
+      }
+
+      const poolHtml = tlItems.map((it, idx) => {
+        const used = tlPlaced.some(p => p._id === it._id);
+        return `
+          <button class="tl-item-btn" ${used || tlChecked ? 'disabled' : ''} onclick="pickTlItem(${idx})">
+            <div>
+              <div style="font-weight:600; font-size:14px">${escapeHtml(it._title)}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px">${escapeHtml(it._summary.slice(0, 56))}${it._summary.length > 56 ? '…' : ''}</div>
+            </div>
+            <span class="tag">${escapeHtml(it._topGroup)}</span>
+          </button>`;
+      }).join('');
+
+      let resultHtml = '';
+      if (tlChecked) {
+        resultHtml = `
+          <div class="feedback-box">
+            <strong style="font-size:15px; color:${isAllCorrect ? 'var(--ok)' : 'var(--danger)'}">
+              ${isAllCorrect ? '完全正解！時代感覚バッチリ！' : '惜しい！正しい年代順を確認しよう'}
+            </strong>
+            <div style="display:grid; gap:8px;">
+              ${correctOrder.map((it, idx) => `
+                <div class="essay-block">
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:4px;">
+                    <strong style="font-size:14px"><span class="mono" style="color:var(--accent-text)">${idx+1}. [${escapeHtml(it.era)}]</span> ${escapeHtml(it._title)}</strong>
+                    <button class="ghost-btn ${mistakes.has(it._id)?'danger-active':''}" onclick="toggleMistakeFromAnywhere('${escapeHtml(it._id)}'); renderTimeline()">
+                      ${mistakes.has(it._id) ? '要復習済' : '+ 要復習'}
+                    </button>
+                  </div>
+                  <div style="font-size:12px; color:var(--text-muted)">${escapeHtml(it.kyote_trap || it._summary)}</div>
+                </div>`).join('')}
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="primary-btn" onclick="startTimeline()">次の並べ替えへ</button>
+            </div>
+          </div>`;
+      }
+
+      el.innerHTML = `
+        <div class="quiz-prompt-label">CHRONOLOGICAL ORDER (${tlCount} ITEMS)</div>
+        <div style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">下の出来事・文化を<strong>古い順（1 → ${tlCount}）</strong>にタップして並べてください。</div>
+        <div class="tl-slots">${slotsHtml}</div>
+        ${!tlChecked ? `
+          <div class="tl-pool">${poolHtml}</div>
+          <div style="display:flex; justify-content:space-between; gap:10px;">
+            <button class="ghost-btn" onclick="tlPlaced=[]; renderTimeline()">並べ直し</button>
+            <button class="primary-btn" ${tlPlaced.length < tlCount ? 'disabled' : ''} onclick="checkTimeline()">答え合わせ</button>
+          </div>` : resultHtml}
+      `;
+    }
+
+    function pickTlItem(idx) {
+      if (tlChecked || tlPlaced.length >= tlCount) return;
+      const it = tlItems[idx];
+      if (!tlPlaced.some(p => p._id === it._id)) {
+        tlPlaced.push(it);
+        renderTimeline();
+      }
+    }
+    function removeTlSlot(slotIdx) {
+      if (tlChecked || !tlPlaced[slotIdx]) return;
+      tlPlaced.splice(slotIdx, 1);
+      renderTimeline();
+    }
+    function checkTimeline() {
+      tlChecked = true;
+      const correctOrder = [...tlItems].sort((a, b) => a._sortYear - b._sortYear);
+      tlPlaced.forEach((it, idx) => {
+        if (it._id !== correctOrder[idx]._id) mistakes.add(it._id);
+      });
+      saveState();
+      renderTimeline();
+    }
+
+    // ===== TAB 4: Dictionary =====
+    function renderDict() {
+      const q = (document.getElementById('dictSearchInput').value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('dictSortSelect').value;
+      let items = getFilteredItems();
+
+      if (q) {
+        items = items.filter(i => {
+          const hay = [i._title, i.term, i.work, i.figure, i.culture_name, i.era, i.region, i.domain, i.sub_domain, i._summary, i.kyote_trap, i.why_background, i.foreign_relation, i.essay_point, ...(i.tags || [])].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (sortBy === 'year_asc') items.sort((a, b) => a._sortYear - b._sortYear);
+      else if (sortBy === 'year_desc') items.sort((a, b) => b._sortYear - a._sortYear);
+      else if (sortBy === 'mistake_first') {
+        items.sort((a, b) => (mistakes.has(b._id) ? 1 : 0) - (mistakes.has(a._id) ? 1 : 0) || a._sortYear - b._sortYear);
+      }
+
+      document.getElementById('dictCountLabel').textContent = `${items.length}件表示`;
+      const el = document.getElementById('dictList');
+      if (!items.length) {
+        el.innerHTML = `<div class="panel empty-state">該当する項目がありません。</div>`;
+        return;
+      }
+
+      el.innerHTML = items.map(item => {
+        const isM = mistakes.has(item._id);
+        return `
+          <article class="dict-card" id="dict_${escapeHtml(item._id)}">
+            <div class="dict-top" onclick="this.parentElement.classList.toggle('open')">
+              <div style="flex:1">
+                <div class="meta-row" style="margin-bottom:5px">
+                  <span class="tag era">${escapeHtml(item.era)}</span>
+                  <span class="tag">${escapeHtml(item._topGroup)}</span>
+                  ${item.sub_domain ? `<span class="tag">${escapeHtml(item.sub_domain)}</span>` : ''}
+                  <span class="tag ${item.level==='共テ必須'?'kyote':'todai'}">${escapeHtml(item.level || '共テ必須')}</span>
+                </div>
+                <div class="dict-title">${escapeHtml(item._title)}${item._isCulture && item.figure ? ` <span style="font-size:13px; font-weight:500; color:var(--text-muted)">— ${escapeHtml(item.figure)}</span>` : ''}</div>
+                <div class="dict-summary">${escapeHtml(item._summary)}</div>
+              </div>
+              <button class="ghost-btn ${isM ? 'danger-active' : ''}" onclick="event.stopPropagation(); toggleMistakeFromAnywhere('${escapeHtml(item._id)}'); renderDict()">
+                ${isM ? '要復習' : 'チェック'}
+              </button>
+            </div>
+            <div class="dict-detail">
+              ${item.culture_name ? `<div style="font-size:12px; color:var(--text-muted)">文化・様式名：<strong>${escapeHtml(item.culture_name)}</strong></div>` : ''}
+              ${item.region ? `<div style="font-size:12px; color:var(--text-muted)">地域・関係国：<strong>${escapeHtml(item.region)}</strong></div>` : ''}
+              ${item.kyote_trap ? `<div class="trap-box"><div class="trap-title">共テひっかけ注意</div><div>${escapeHtml(item.kyote_trap)}</div></div>` : ''}
+              ${buildDeepInsightsHtml(item)}
+              ${(item.tags && item.tags.length) ? `<div class="meta-row">${item.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function toggleMistakeFromAnywhere(id) {
+      if (mistakes.has(id)) mistakes.delete(id);
+      else mistakes.add(id);
+      saveState();
+    }
+
+    // ===== TAB 5: Data Management =====
+    function renderRemoteSourceList() {
+      const el = document.getElementById('remoteSourceList');
+      if (!remoteSourcesMeta.length) {
+        el.innerHTML = `<div class="source-row"><span style="color:var(--text-muted)">リモートJSON未読み込み（GitHub Pagesに配置すると自動読み込みされます）</span></div>`;
+        return;
+      }
+      el.innerHTML = remoteSourcesMeta.map(s => `
+        <div class="source-row">
+          <div>
+            <div style="font-weight:600">${escapeHtml(s.label)}</div>
+            <div class="mono" style="font-size:11px; color:var(--text-dim)">${escapeHtml(s.path)}</div>
+          </div>
+          <span class="count-badge" style="${s.ok ? '' : 'color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)'}">
+            ${s.ok ? `${s.count}件` : '読込失敗'}
+          </span>
+        </div>`).join('');
+    }
+
+    function parseJsonText(rawText) {
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed)) throw new Error('JSONは配列 [...] 形式である必要があります');
+      return parsed;
+    }
+
+    function addLocalRawItems(rawArr) {
+      const existing = JSON.parse(localStorage.getItem(LS_LOCAL_DATA) || '[]');
+      const merged = [...existing, ...rawArr];
+      localStorage.setItem(LS_LOCAL_DATA, JSON.stringify(merged));
+      loadLocalAdditions();
+      rebuildAllItems();
+      showToast(`${rawArr.length}件をローカルに追加しました（計 ${allItems.length}件）`);
+    }
+
+    function importPastedJson() {
+      const ta = document.getElementById('localJsonPaste');
+      if (!ta.value.trim()) return;
+      try {
+        const arr = parseJsonText(ta.value);
+        addLocalRawItems(arr);
+        ta.value = '';
+      } catch (e) {
+        showToast('JSONの形式エラー: ' + e.message);
+      }
+    }
+
+    async function importJsonFiles(ev) {
+      const files = [...(ev.target.files || [])];
+      if (!files.length) return;
+      let added = [];
+      for (const f of files) {
+        try {
+          const text = await f.text();
+          const arr = parseJsonText(text);
+          added.push(...arr);
+        } catch (e) {
+          showToast(`${f.name} の読込に失敗: ${e.message}`);
+        }
+      }
+      if (added.length) addLocalRawItems(added);
+      ev.target.value = '';
+    }
+
+    function clearLocalAdditions() {
+      localStorage.removeItem(LS_LOCAL_DATA);
+      localItems = [];
+      rebuildAllItems();
+      showToast('ローカル追加分をリセットしました');
+    }
+
+    function exportProgress() {
+      const payload = {
+        app: 'WorldHist Master',
+        exported_at: new Date().toISOString(),
+        mistakes: [...mistakes],
+        mastered: [...mastered]
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `worldhist-progress-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('学習履歴を書き出しました');
+    }
+
+    async function importProgress(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.mistakes)) mistakes = new Set(data.mistakes);
+        if (Array.isArray(data.mastered)) mastered = new Set(data.mastered);
+        saveState();
+        refreshActiveView();
+        showToast('学習履歴を復元しました！');
+      } catch (e) {
+        showToast('履歴ファイルの読込に失敗しました');
+      }
+      ev.target.value = '';
+    }
+
+    function resetProgress() {
+      if (!confirm('要復習リストと完璧マークをすべて消去しますか？')) return;
+      mistakes.clear();
+      mastered.clear();
+      saveState();
+      refreshActiveView();
+      showToast('学習履歴を消去しました');
+    }
+
+    // ===== PWA & Init =====
+    window.addEventListener('online', () => { document.getElementById('netStatusText').textContent = 'ONLINE'; });
+    window.addEventListener('offline', () => { document.getElementById('netStatusText').textContent = 'OFFLINE'; });
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Bootstrap
+    applyThemeAndMode();
+    if (filterCollapsed) {
+      document.getElementById('filterBody').classList.add('collapsed');
+      document.getElementById('filterChevron').style.transform = 'rotate(-90deg)';
+    }
+    loadLocalAdditions();
+    loadRemoteData(false);
+  </script>
+</body>
+</html>

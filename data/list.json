@@ -1,0 +1,19 @@
+{
+  "version": "2.1.0",
+  "updated_at": "2026-12-04 18:16 JST",
+  "total_items": 145,
+  "files": [
+    {
+      "path": "data/china_01.json",
+      "label": "中国史 [china_01]（33件）"
+    },
+    {
+      "path": "data/culture_01.json",
+      "label": "文化史 [culture_01]（55件）"
+    },
+    {
+      "path": "data/treaties.json",
+      "label": "キリスト教史・公会議 / 欧州外交・中世国家形成 [treaties]（57件）"
+    }
+  ]
+}
