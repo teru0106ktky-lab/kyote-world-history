@@ -1,7 +1,7 @@
 {
   "version": "2.3.0",
-  "updated_at": "2026-12-04 20:16 JST",
-  "total_items": 525,
+  "updated_at": "2026-12-04 20:21 JST",
+  "total_items": 570,
   "files": [
     {
       "path": "data/china2.json",
@@ -26,6 +26,10 @@
     {
       "path": "data/chris1.json",
       "label": "キリスト教史 [chris1]（44件）"
+    },
+    {
+      "path": "data/chris2.json",
+      "label": "キリスト教史 [chris2]（45件）"
     },
     {
       "path": "data/culture_01.json",
