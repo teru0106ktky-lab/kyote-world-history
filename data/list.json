@@ -1,7 +1,7 @@
 {
   "version": "2.3.0",
-  "updated_at": "2026-12-04 19:26 JST",
-  "total_items": 215,
+  "updated_at": "2026-12-04 19:30 JST",
+  "total_items": 255,
   "files": [
     {
       "path": "data/china2.json",
@@ -10,6 +10,10 @@
     {
       "path": "data/china3.json",
       "label": "中国史 [china3]（37件）"
+    },
+    {
+      "path": "data/china4.json",
+      "label": "中国史 [china4]（40件）"
     },
     {
       "path": "data/china_01.json",
