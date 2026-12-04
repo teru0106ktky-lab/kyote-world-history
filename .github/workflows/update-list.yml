@@ -1,0 +1,178 @@
+name: Auto Update & Validate WorldHist Data
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/*.json'
+      - '!data/list.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Auto-rename, validate JSONs, check duplicate IDs, and generate data/list.json
+        run: |
+          python3 - << 'EOF'
+          import glob, json, os, re, sys
+          from datetime import datetime, timezone, timedelta
+
+          # 0. Auto-rename gemini-code-*.json using first item's ID prefix
+          renamed_logs = []
+          for path in sorted(glob.glob("data/gemini-code-*.json")):
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      tmp = json.load(f)
+                  if isinstance(tmp, list) and len(tmp) > 0 and isinstance(tmp[0], dict):
+                      first_id = str(tmp[0].get("id", "")).strip()
+                      prefix = first_id.rsplit("_", 1)[0] if "_" in first_id else first_id
+                      safe_prefix = re.sub(r"[^A-Za-z0-9_-]", "", prefix)
+                      if safe_prefix and safe_prefix.lower() != "list":
+                          target = os.path.join("data", f"{safe_prefix}.json")
+                          if os.path.exists(target) and os.path.abspath(target) != os.path.abspath(path):
+                              n = 2
+                              while os.path.exists(os.path.join("data", f"{safe_prefix}_{n}.json")):
+                                  n += 1
+                              target = os.path.join("data", f"{safe_prefix}_{n}.json")
+                          os.rename(path, target)
+                          renamed_logs.append(f"`{os.path.basename(path)}` → `{os.path.basename(target)}`")
+              except Exception:
+                  pass
+
+          seen_ids = {}
+          errors = []
+          warnings = []
+          files_meta = []
+          total_items = 0
+
+          json_paths = sorted(glob.glob("data/*.json"))
+          for path in json_paths:
+              basename = os.path.basename(path)
+              if basename == "list.json":
+                  continue
+
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      data = json.load(f)
+              except Exception as e:
+                  errors.append(f"[JSON構文エラー] {path}: {e}")
+                  continue
+
+              if not isinstance(data, list):
+                  errors.append(f"[形式エラー] {path}: 最上位はJSON配列 [...] である必要があります")
+                  continue
+
+              domains = []
+              for idx, item in enumerate(data, start=1):
+                  if not isinstance(item, dict):
+                      errors.append(f"[項目エラー] {path} #{idx}: オブジェクト {{...}} ではありません")
+                      continue
+
+                  item_id = item.get("id")
+                  if not item_id or not isinstance(item_id, str) or not item_id.strip():
+                      errors.append(f"[ID欠落] {path} #{idx} ({item.get('term') or item.get('work') or '名称不明'}): 固有の 'id' が未設定です")
+                  else:
+                      if item_id in seen_ids:
+                          prev_path, prev_title = seen_ids[item_id]
+                          cur_title = item.get("term") or item.get("work") or "名称不明"
+                          errors.append(
+                              f"[ID重複] '{item_id}' が衝突しています → "
+                              f"{prev_path} ({prev_title}) vs {path} ({cur_title})"
+                          )
+                      else:
+                          seen_ids[item_id] = (path, item.get("term") or item.get("work") or "名称不明")
+
+                  is_culture = item.get("domain") == "文化史" or bool(item.get("culture_name") and item.get("work"))
+                  title = item.get("work") if is_culture else item.get("term")
+                  if not title:
+                      errors.append(f"[見出し語欠落] {path} ({item_id}): term または work が空です")
+
+                  yn = item.get("year_num")
+                  if not isinstance(yn, (int, float)) or isinstance(yn, bool):
+                      errors.append(f"[年代型エラー] {path} ({item_id}): year_num は半角数値にしてください (現在値: {yn!r})")
+
+                  d = item.get("domain")
+                  if d and d not in domains:
+                      domains.append(d)
+
+                  if not is_culture:
+                      distractors = item.get("distractors")
+                      if not isinstance(distractors, list) or len(distractors) < 3:
+                          warnings.append(f"[選択肢少] {path} ({item_id}): distractors が3個未満です")
+
+              stem = os.path.splitext(basename)[0]
+              label_head = " / ".join(domains[:2]) if domains else stem
+              files_meta.append({
+                  "path": path.replace("\\", "/"),
+                  "label": f"{label_head} [{stem}]（{len(data)}件）"
+              })
+              total_items += len(data)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          summary_lines = [
+              "## WorldHist Master データ検証レポート",
+              f"- 検証ファイル数: **{len(files_meta)}** / 合計項目数: **{total_items}件**",
+              f"- 自動リネーム: **{len(renamed_logs)}件** / エラー: **{len(errors)}件** / 警告: **{len(warnings)}件**",
+              ""
+          ]
+          if renamed_logs:
+              summary_lines.append("### 🏷️ 自動リネーム完了")
+              for r in renamed_logs:
+                  summary_lines.append(f"- {r}")
+              summary_lines.append("")
+
+          if files_meta:
+              summary_lines.append("| ファイル | ラベル |")
+              summary_lines.append("| :--- | :--- |")
+              for fm in files_meta:
+                  summary_lines.append(f"| `{fm['path']}` | {fm['label']} |")
+              summary_lines.append("")
+
+          if warnings:
+              summary_lines.append("### ⚠️ 警告（ビルドは続行）")
+              for w in warnings[:30]:
+                  summary_lines.append(f"- {w}")
+              summary_lines.append("")
+
+          if errors:
+              summary_lines.append("### ❌ エラー（更新を中止しました）")
+              for e in errors:
+                  summary_lines.append(f"- {e}")
+                  print(f"::error::{e}")
+
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as sf:
+                  sf.write("\n".join(summary_lines) + "\n")
+
+          if errors:
+              print(f"\n検証失敗: {len(errors)}件のエラーを修正してください。")
+              sys.exit(1)
+
+          jst = timezone(timedelta(hours=9))
+          out = {
+              "version": "2.3.0",
+              "updated_at": datetime.now(jst).strftime("%Y-%m-%d %H:%M JST"),
+              "total_items": total_items,
+              "files": files_meta
+          }
+          with open("data/list.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          print(f"OK! {len(files_meta)}ファイル / 計{total_items}件で data/list.json を自動更新しました。")
+          EOF
+
+      - name: Commit and push updated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: auto-rename & update data/list.json"
+            git push
+          fi
