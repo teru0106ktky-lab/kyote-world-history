@@ -1,8 +1,12 @@
 {
   "version": "2.3.0",
-  "updated_at": "2026-12-04 20:46 JST",
-  "total_items": 746,
+  "updated_at": "2026-12-07 22:26 JST",
+  "total_items": 1635,
   "files": [
+    {
+      "path": "data/af1.json",
+      "label": "アフリカ史 [af1]（26件）"
+    },
     {
       "path": "data/china2.json",
       "label": "中国史 [china2]（33件）"
@@ -32,8 +36,48 @@
       "label": "キリスト教史 [chris2]（45件）"
     },
     {
+      "path": "data/cul-eu1.json",
+      "label": "文化史 [cul-eu1]（44件）"
+    },
+    {
+      "path": "data/cul-eu2.json",
+      "label": "文化史 [cul-eu2]（39件）"
+    },
+    {
+      "path": "data/cul-ii1.json",
+      "label": "インド史 / イスラーム史 [cul-ii1]（53件）"
+    },
+    {
+      "path": "data/cul_cn1.json",
+      "label": "文化史 [cul_cn1]（64件）"
+    },
+    {
+      "path": "data/cul_ex1.json",
+      "label": "文化史 [cul_ex1]（37件）"
+    },
+    {
+      "path": "data/cul_gr1.json",
+      "label": "文化史 [cul_gr1]（63件）"
+    },
+    {
       "path": "data/culture_01.json",
       "label": "文化史 [culture_01]（55件）"
+    },
+    {
+      "path": "data/de_it1.json",
+      "label": "ドイツ・イタリア・東欧史 [de_it1]（36件）"
+    },
+    {
+      "path": "data/eu_early1.json",
+      "label": "近世ヨーロッパ・大航海時代 [eu_early1]（32件）"
+    },
+    {
+      "path": "data/eu_med1.json",
+      "label": "中世ヨーロッパ・ビザンツ史 [eu_med1]（39件）"
+    },
+    {
+      "path": "data/fr1.json",
+      "label": "フランス史 [fr1]（42件）"
     },
     {
       "path": "data/greece1.json",
@@ -42,6 +86,10 @@
     {
       "path": "data/india1.json",
       "label": "インド史 [india1]（44件）"
+    },
+    {
+      "path": "data/india2.json",
+      "label": "インド史 [india2]（45件）"
     },
     {
       "path": "data/islam1.json",
@@ -56,6 +104,26 @@
       "label": "イスラーム史 [islam3]（45件）"
     },
     {
+      "path": "data/kor_in1.json",
+      "label": "朝鮮・内陸アジア史 [kor_in1]（32件）"
+    },
+    {
+      "path": "data/latam1.json",
+      "label": "南米史・革命 [latam1]（47件）"
+    },
+    {
+      "path": "data/latam2.json",
+      "label": "南米史・革命 [latam2]（55件）"
+    },
+    {
+      "path": "data/mod20.json",
+      "label": "20世紀・現代国際史 [mod20]（37件）"
+    },
+    {
+      "path": "data/orient1.json",
+      "label": "古代オリエント・イラン史 [orient1]（41件）"
+    },
+    {
       "path": "data/pact1.json",
       "label": "公会議・条約 [pact1]（44件）"
     },
@@ -68,8 +136,28 @@
       "label": "ローマ史 [rome2]（44件）"
     },
     {
+      "path": "data/ru1.json",
+      "label": "ロシア・ソ連史 [ru1]（34件）"
+    },
+    {
+      "path": "data/sea1.json",
+      "label": "東南アジア史 [sea1]（30件）"
+    },
+    {
+      "path": "data/theme1.json",
+      "label": "グローバル経済・テーマ史 [theme1]（25件）"
+    },
+    {
       "path": "data/treaties.json",
       "label": "キリスト教史・公会議 / 欧州外交・中世国家形成 [treaties]（57件）"
+    },
+    {
+      "path": "data/uk1.json",
+      "label": "イギリス史 [uk1]（38件）"
+    },
+    {
+      "path": "data/us1.json",
+      "label": "アメリカ・オセアニア史 [us1]（30件）"
     }
   ]
 }
