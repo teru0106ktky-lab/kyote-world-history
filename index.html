@@ -1,2841 +1,1620 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>WorldHist Master — 世界史マスター</title>
-  <meta name="description" content="共通テスト＆難関大二次対応・多軸フィルター＆自動途中保存搭載の世界史クイズ・単語カード・年代並べ替え・横断辞書PWA" />
-  <meta name="theme-color" content="#09090b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="WorldHist" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>WorldHist Master v2.6</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #09090b;
-      --bg-elev: #111114;
-      --bg-card: rgba(24, 24, 27, 0.72);
-      --bg-card-solid: #18181b;
-      --bg-hover: rgba(39, 39, 42, 0.75);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #fafafa;
-      --text-muted: #a1a1aa;
-      --text-dim: #71717a;
-
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --accent-border: rgba(16, 185, 129, 0.38);
-      --accent-text: #34d399;
-
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.12);
-      --gold-border: rgba(245, 158, 11, 0.35);
-
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.14);
-      --danger-border: rgba(244, 63, 94, 0.38);
-
-      --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.14);
-      --ok-border: rgba(16, 185, 129, 0.42);
-
-      --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
       --radius: 14px;
-      --radius-sm: 9px;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
-    html[data-study-mode="todai"] {
-      --accent: #6366f1;
-      --accent-soft: rgba(99, 102, 241, 0.15);
-      --accent-border: rgba(99, 102, 241, 0.44);
-      --accent-text: #818cf8;
-    }
-
-    html.light {
-      --bg: #f8fafc;
-      --bg-elev: #ffffff;
-      --bg-card: rgba(255, 255, 255, 0.88);
-      --bg-card-solid: #ffffff;
-      --bg-hover: #f1f5f9;
-      --border: rgba(15, 23, 42, 0.09);
-      --border-strong: rgba(15, 23, 42, 0.18);
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-dim: #94a3b8;
-      --accent-text: #059669;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    }
-
-    html.light[data-study-mode="todai"] {
-      --accent-text: #4f46e5;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: var(--sans);
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
       line-height: 1.6;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(600px 320px at 12% -5%, var(--accent-soft), transparent 70%),
-        radial-gradient(500px 280px at 90% 0%, rgba(245, 158, 11, 0.06), transparent 70%);
-      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
     }
-
-    button, input, select, textarea { font-family: inherit; color: inherit; }
-
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-    /* Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg) 80%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
+    .app {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 14px 14px 80px;
+    }
+    header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #111827, #172554);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
     }
     .brand {
       display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--bg-card-solid);
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      color: var(--accent-text);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-    }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
-      flex-wrap: wrap;
     }
-
-    /* Segmented Study Mode Switch */
-    .mode-switch {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      gap: 2px;
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
     }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 7px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.18s ease;
+    .ver {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .mode-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      box-shadow: inset 0 0 0 1px var(--accent-border);
-    }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 99px;
-      background: currentColor;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text-muted);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--text-muted);
-      padding: 5px 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-    }
-    .status-pill.warn { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
-
-    /* Nav Tabs */
-    .nav-wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 16px;
+    .status-bar {
+      font-size: 0.78rem;
+      color: var(--muted);
       display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav-wrap::-webkit-scrollbar { display: none; }
-    .nav-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 12px;
-      cursor: pointer;
-      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 800; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .c-ok { color: var(--ok); }
+    .c-warn { color: var(--warn); }
+    .c-accent { color: var(--accent); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      white-space: nowrap;
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s ease;
+      margin-bottom: 14px;
     }
-    .nav-tab:hover { color: var(--text); }
-    .nav-tab.active {
-      color: var(--accent-text);
-      border-bottom-color: var(--accent);
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .nav-badge {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
-    }
-
-    /* Main Layout */
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 18px 16px 80px;
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: transparent;
     }
 
-    /* Glass Panel */
     .panel {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
     }
-
-    /* Global Filter Bar */
-    .filter-panel {
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-    .filter-header {
-      padding: 11px 15px;
+    .panel-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .filter-header-left {
-      display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .filter-header-right {
-      display: flex;
-      align-items: center;
+      margin-bottom: 10px;
       gap: 8px;
     }
-    .count-badge {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      border: 1px solid var(--accent-border);
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
     }
-    .ghost-btn {
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-    }
-    .ghost-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
-    .ghost-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .ghost-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
-    }
-    .ghost-btn.gold-active {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border-color: var(--gold-border);
-    }
-    .ghost-btn.danger-active {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-
-    .filter-body {
-      padding: 4px 15px 15px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .filter-body.collapsed { display: none; }
-
-    .filter-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .filter-group { margin-bottom: 10px; }
+    .filter-group:last-child { margin-bottom: 0; }
     .filter-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
     }
-    .chip-group {
+    .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
     .chip {
+      background: var(--surface-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 8px;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.14s ease;
+      transition: 0.12s;
+      user-select: none;
     }
-    .chip:hover { color: var(--text); border-color: var(--border-strong); }
-    .chip.selected {
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      border-color: var(--accent-border);
-      font-weight: 600;
+    .chip:hover { border-color: var(--accent); }
+    .chip.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
     }
-    .chip .c-num {
-      font-family: var(--mono);
-      font-size: 10px;
-      opacity: 0.72;
+    .chip.new-badge::after {
+      content: "NEW";
+      font-size: 0.62rem;
+      margin-left: 5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      vertical-align: middle;
     }
-    .chip.century-chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 4px 8px;
+    .chip.active.new-badge::after {
+      background: rgba(8, 47, 73, 0.2);
+      color: #082f49;
     }
 
-    /* Controls Bar */
-    .controls-bar {
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, input[type="text"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-ok { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #86efac; }
+    .btn-bad { background: rgba(239, 68, 68, 0.16); border-color: var(--bad); color: #fca5a5; }
+    .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fde68a; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-kyote { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .badge-todai { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .badge-culture { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+
+    .quiz-card, .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .q-prompt {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 10px 0 16px;
+      white-space: pre-wrap;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .choice-btn.correct { background: rgba(34, 197, 94, 0.2); border-color: var(--ok); color: #dcfce7; font-weight: 700; }
+    .choice-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--bad); color: #fee2e2; }
+
+    .explain-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .ex-row strong { color: var(--accent); }
+    .ex-trap {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--warn);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .ex-essay {
+      background: rgba(129, 140, 248, 0.12);
+      border-left: 3px solid var(--accent-2);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .flashcard {
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      touch-action: pan-y;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .fc-front-term {
+      font-size: 1.45rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 28px 0 12px;
+    }
+    .fc-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .order-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .controls-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .select-pill {
-      background: var(--bg-elev);
+      gap: 10px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 10px;
-      border-radius: 9px;
-      outline: none;
+      border-radius: 12px;
+      padding: 12px 14px;
       cursor: pointer;
     }
-    .primary-btn {
-      border: 1px solid var(--accent-border);
+    .order-item.picked { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .order-num {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
       background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 10px;
-      cursor: pointer;
+      color: #082f49;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      font-size: 0.85rem;
     }
-    .primary-btn:hover { opacity: 0.92; }
-    .primary-btn:active { transform: scale(0.98); }
-    .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Tags & Meta */
-    .meta-row {
+    .dict-list { display: grid; gap: 10px; }
+    .dict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .dict-card summary {
+      cursor: pointer;
+      list-style: none;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-    .tag.era { font-family: var(--mono); color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
-    .tag.todai { color: var(--gold); background: var(--gold-soft); border-color: var(--gold-border); }
-    .tag.kyote { color: #34d399; background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); }
-    .tag.resume { font-family: var(--mono); font-size: 10px; color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
-    html.light .tag.kyote { color: #059669; }
-
-    /* Quiz View */
-    .quiz-card {
-      padding: 22px;
-    }
-    .quiz-progress {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
       gap: 8px;
-      flex-wrap: wrap;
     }
+    .dict-card summary::-webkit-details-marker { display: none; }
+    .dict-title { font-weight: 800; font-size: 0.98rem; }
+    .dict-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      font-size: 0.87rem;
+    }
+
+    .resume-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
     .progress-track {
-      height: 4px;
-      border-radius: 99px;
-      background: var(--border);
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
     .progress-fill {
       height: 100%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-    .quiz-prompt-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-text);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 8px;
-    }
-    .quiz-question {
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.5;
-      margin-bottom: 18px;
-      letter-spacing: -0.01em;
-    }
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .option-btn {
-      text-align: left;
-      padding: 14px 16px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: all 0.14s ease;
-      line-height: 1.5;
-    }
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent-border);
-      background: var(--bg-hover);
-      transform: translateY(-1px);
-    }
-    .option-btn:disabled { cursor: default; }
-    .option-idx {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      color: var(--text-muted);
-      margin-top: 1px;
-    }
-    .option-btn.correct {
-      border-color: var(--ok-border);
-      background: var(--ok-soft);
-    }
-    .option-btn.correct .option-idx { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .option-btn.wrong {
-      border-color: var(--danger-border);
-      background: var(--danger-soft);
-    }
-    .option-btn.wrong .option-idx { background: var(--danger); color: #fff; border-color: var(--danger); }
-
-    /* Feedback / Insight Boxes */
-    .feedback-box {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      animation: fadeUp 0.2s ease;
-    }
-    .trap-box {
-      padding: 11px 13px;
-      border-radius: 9px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      font-size: 13px;
-    }
-    .trap-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 3px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .essay-grid {
-      display: grid;
-      gap: 9px;
-    }
-    .essay-block {
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      font-size: 13px;
-    }
-    .essay-block-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-text);
-      margin-bottom: 3px;
-    }
-
-    /* Flashcards */
-    .fc-stage {
-      perspective: 1200px;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .fc-progress-wrap {
-      max-width: 680px;
-      margin: 0 auto 12px;
-    }
-    .fc-card {
-      position: relative;
-      min-height: 360px;
-      border-radius: 18px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card-solid);
-      box-shadow: var(--shadow);
-      padding: 26px 24px;
-      cursor: pointer;
-      user-select: none;
-      touch-action: pan-y;
-      transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .fc-card.swiping-left {
-      border-color: var(--danger);
-      box-shadow: 0 0 0 2px var(--danger-soft), var(--shadow);
-    }
-    .fc-card.swiping-right {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 2px var(--ok-soft), var(--shadow);
-    }
-    .swipe-stamp {
-      position: absolute;
-      top: 16px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 7px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.12s ease;
-    }
-    .swipe-stamp.left { right: 16px; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
-    .swipe-stamp.right { left: 16px; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
-
-    .fc-front-main {
-      text-align: center;
-      margin: auto 0;
-      padding: 20px 0;
-    }
-    .fc-term {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.35;
-      margin-bottom: 10px;
-    }
-    .fc-sub {
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-    .fc-hint {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .fc-actions {
-      max-width: 680px;
-      margin: 14px auto 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .fc-sub-actions {
-      max-width: 680px;
-      margin: 9px auto 0;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
-    .fc-btn {
-      padding: 13px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.15s ease;
-    }
-    .fc-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
-    .fc-btn.review { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
-    .fc-btn.master { color: var(--ok); border-color: var(--ok-border); background: var(--ok-soft); }
-    .fc-btn.undo {
-      padding: 10px 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-      border-color: var(--border-strong);
-      background: var(--bg-card);
-    }
-    .fc-btn.undo:hover:not(:disabled) { color: var(--text); background: var(--bg-hover); }
-    .fc-btn:hover:not(:disabled) { transform: translateY(-1px); }
-    .kbd-hint {
-      max-width: 680px;
-      margin: 10px auto 0;
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
-
-    /* Timeline Quiz */
-    .tl-slots {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .tl-slot {
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1px dashed var(--border-strong);
-      background: var(--bg-elev);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 54px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .tl-slot.filled {
-      border-style: solid;
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-    .tl-slot.correct { border-style: solid; border-color: var(--ok-border); background: var(--ok-soft); }
-    .tl-slot.wrong { border-style: solid; border-color: var(--danger-border); background: var(--danger-soft); }
-    .tl-num {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--bg-card-solid);
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .tl-pool {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tl-item-btn {
-      text-align: left;
-      padding: 13px 15px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      transition: all 0.14s ease;
-    }
-    .tl-item-btn:hover:not(:disabled) { border-color: var(--accent-border); background: var(--bg-hover); }
-    .tl-item-btn:disabled { opacity: 0.35; cursor: default; }
-
-    /* Dictionary */
-    .search-box {
-      position: relative;
-      margin-bottom: 14px;
-    }
-    .search-box svg {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-      pointer-events: none;
-    }
-    .search-input {
-      width: 100%;
-      padding: 12px 14px 12px 42px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elev);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .search-input:focus { border-color: var(--accent); }
-
-    .dict-list {
-      display: grid;
-      gap: 10px;
-    }
-    .dict-card {
-      padding: 15px 17px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      transition: border-color 0.15s ease;
-    }
-    .dict-card:hover { border-color: var(--border-strong); }
-    .dict-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .dict-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .dict-summary {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-    .dict-detail {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: none;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .dict-card.open .dict-detail { display: flex; }
-
-    /* Data Management */
-    .data-grid {
-      display: grid;
-      gap: 14px;
-    }
-    .data-section {
-      padding: 18px;
-    }
-    .data-section h3 {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .data-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-    .source-list {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .source-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      font-size: 13px;
-    }
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-    }
-    .stat-box-label {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-bottom: 2px;
-    }
-    .stat-box-val {
-      font-family: var(--mono);
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .json-textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elev);
-      font-family: var(--mono);
-      font-size: 12px;
-      resize: vertical;
-      outline: none;
-      margin-bottom: 10px;
-    }
-    .json-textarea:focus { border-color: var(--accent); }
-
-    .empty-state {
-      text-align: center;
-      padding: 46px 20px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--bg-card-solid);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 100;
-      max-width: 92vw;
-      text-align: center;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .banner-alert {
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
-      font-size: 13px;
-      display: none;
-    }
-    .banner-alert.show { display: block; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s;
     }
 
     @media (max-width: 640px) {
-      .topbar-inner { padding: 10px 12px; }
-      .container { padding: 14px 12px 72px; }
-      .quiz-card { padding: 16px; }
-      .quiz-question { font-size: 17px; }
-      .fc-term { font-size: 22px; }
-      .kbd-hint { display: none; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .fc-front-term { font-size: 1.25rem; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app">
+    <header>
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">WorldHist Master</div>
-          <div class="brand-sub" id="dbMetaSub">Loading JSON...</div>
-        </div>
+        <h1>WorldHist Master</h1>
+        <span class="ver">v2.6</span>
       </div>
+      <div class="status-bar">
+        <span id="loadStatus">データ読み込み中...</span>
+        <button class="btn btn-sm" id="btnReload">再読込</button>
+        <button class="btn btn-sm" id="btnExport">履歴保存</button>
+        <button class="btn btn-sm" id="btnImport">履歴復元</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
+      </div>
+    </header>
 
-      <div class="top-actions">
-        <div class="mode-switch" role="group" aria-label="学習モード切替">
-          <button class="mode-btn active" id="btnModeKyote" onclick="setStudyMode('kyote')">
-            <span class="dot"></span>共テモード
-          </button>
-          <button class="mode-btn" id="btnModeTodai" onclick="setStudyMode('todai')">
-            <span class="dot"></span>東大二次
-          </button>
-        </div>
-        <div class="status-pill" id="netStatusPill" title="同期ステータス">
-          <span class="dot" style="color:var(--ok)"></span><span id="netStatusText">SYNC</span>
-        </div>
-        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="ライト / ダーク切替" aria-label="テーマ切替">
-          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-num c-accent" id="statFiltered">0</div>
+        <div class="stat-label">現在の抽出件数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">データベース総数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num c-ok" id="statMastered">0</div>
+        <div class="stat-label">習得済み</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num c-warn" id="statWeak">0</div>
+        <div class="stat-label">要復習（苦手）</div>
       </div>
     </div>
 
-    <nav class="nav-wrap" role="tablist">
-      <button class="nav-tab active" data-tab="quiz" onclick="switchTab('quiz')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        4択クイズ
-      </button>
-      <button class="nav-tab" data-tab="cards" onclick="switchTab('cards')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 9h10"/><path d="M7 13h6"/></svg>
-        単語カード
-      </button>
-      <button class="nav-tab" data-tab="timeline" onclick="switchTab('timeline')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        年代並べ替え
-      </button>
-      <button class="nav-tab" data-tab="dict" onclick="switchTab('dict')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        マイ辞書
-      </button>
-      <button class="nav-tab" data-tab="data" onclick="switchTab('data')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-        データ管理
-        <span class="nav-badge" id="mistakeNavBadge" style="display:none">0</span>
-      </button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <div class="banner-alert" id="localFileBanner">
-      <strong>ローカルファイル（file://）として開かれています：</strong>ブラウザの制限により <code>data/list.json</code> の自動読み込みがブロックされました。GitHub Pagesにアップロードするか、「データ管理」タブから <code>data/treaties.json</code> 等を直接読み込んでお試しください。
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quiz">4択クイズ</button>
+      <button class="tab-btn" data-tab="cards">暗記カード</button>
+      <button class="tab-btn" data-tab="order">年代順並び替え</button>
+      <button class="tab-btn" data-tab="dict">辞書・年表</button>
     </div>
 
-    <!-- Global Multi-Axis Filter Panel -->
-    <section class="panel filter-panel" id="globalFilterPanel">
-      <div class="filter-header" onclick="toggleFilterPanel()">
-        <div class="filter-header-left">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <span>多軸フィルター（ジャンル・地域・時代・世紀）</span>
-        </div>
-        <div class="filter-header-right">
-          <span class="count-badge" id="filteredCountBadge">該当 0件</span>
-          <button class="ghost-btn" onclick="event.stopPropagation(); resetAllFilters()">リセット</button>
-          <svg id="filterChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s"><path d="m6 9 6 6 6-6"/></svg>
+    <!-- 多軸フィルターパネル -->
+    <section class="panel" id="filterPanel">
+      <div class="panel-head">
+        <span class="panel-title">多軸フィルター（地域・ジャンル・時代・レベル）</span>
+        <div class="row">
+          <button class="btn btn-sm" id="btnToggleFilters">折りたたむ</button>
+          <button class="btn btn-sm" id="btnResetFilters">条件リセット</button>
         </div>
       </div>
-
-      <div class="filter-body" id="filterBody">
-        <div class="filter-row">
-          <div class="filter-label">
-            <span>ジャンル・レベル</span>
-            <span id="activeLevelHint" class="mono"></span>
+      <div id="filterBody">
+        <div class="filter-group">
+          <div class="filter-label">地域フィルター（v2.6 全世界10エリア対応）</div>
+          <div class="chips" id="regionChips"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">ジャンル（domain自動生成）</div>
+          <div class="chips" id="domainChips"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">時代区分</div>
+          <div class="chips" id="eraChips"></div>
+        </div>
+        <div class="filter-group row">
+          <div>
+            <div class="filter-label">レベル</div>
+            <select id="levelSelect">
+              <option value="all">すべて</option>
+              <option value="共テ必須">共テ必須のみ</option>
+              <option value="二次・難関">二次・難関（東大）のみ</option>
+            </select>
           </div>
-          <div class="chip-group" id="domainChips"></div>
-          <div class="chip-group" id="subDomainChips" style="display:none; margin-top:4px"></div>
-        </div>
-
-        <div class="filter-row" id="categoryRow" style="display:none">
-          <div class="filter-label"><span>カテゴリー（複数選択可）</span></div>
-          <div class="chip-group" id="categoryChips"></div>
-        </div>
-
-        <div class="filter-row">
-          <div class="filter-label"><span>地域（複数選択可）</span></div>
-          <div class="chip-group" id="regionChips"></div>
-        </div>
-
-        <div class="filter-row">
-          <div class="filter-label"><span>大時代区分（複数選択可）</span></div>
-          <div class="chip-group" id="macroEraChips"></div>
-        </div>
-
-        <div class="filter-row">
-          <div class="filter-label"><span>世紀ピンポイント（複数選択可）</span></div>
-          <div class="chip-group" id="centuryChips"></div>
+          <div>
+            <div class="filter-label">学習状況</div>
+            <select id="statusSelect">
+              <option value="all">すべて</option>
+              <option value="unmastered">未習得のみ（苦手＋未演習）</option>
+              <option value="weak">要復習（苦手）のみ</option>
+              <option value="unseen">未演習のみ</option>
+              <option value="mastered">習得済みのみ</option>
+            </select>
+          </div>
+          <div>
+            <div class="filter-label">データ型</div>
+            <select id="typeSelect">
+              <option value="all">通史＋文化史ミックス</option>
+              <option value="history">通史・テーマ史（A型）のみ</option>
+              <option value="culture">文化史専用（B型）のみ</option>
+            </select>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1: 4-Choice Quiz -->
-    <section id="view-quiz">
-      <div class="controls-bar">
-        <div class="controls-group">
-          <select id="quizFormatSelect" class="select-pill" onchange="onQuizFormatChange()">
-            <option value="mix">出題形式：ミックス</option>
-            <option value="summary_to_term">条約・出来事：内容 → 用語</option>
-            <option value="term_to_summary">条約・出来事：用語 → 内容</option>
-            <option value="work_to_figure">文化史：作品名 → 作者・人物</option>
-            <option value="culture_to_work">文化史：文化名 → 作品</option>
-            <option value="feature_to_work">文化史：特徴 → 作品・文化</option>
+    <!-- タブ1: 4択クイズ -->
+    <section id="tab-quiz">
+      <div id="resumeBanner" class="resume-banner hidden">
+        <span id="resumeText">前回の途中データがあります</span>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="btnResumeQuiz">続きから再開</button>
+          <button class="btn btn-sm" id="btnDiscardQuiz">破棄</button>
+        </div>
+      </div>
+
+      <div class="panel" id="quizSetup">
+        <div class="row" style="justify-content: space-between;">
+          <div class="row">
+            <label class="muted" style="font-size:0.82rem;">出題数:</label>
+            <select id="quizCount">
+              <option value="10">10問</option>
+              <option value="20" selected>20問</option>
+              <option value="30">30問</option>
+              <option value="50">50問</option>
+              <option value="9999">抽出分すべて</option>
+            </select>
+            <select id="quizOrder">
+              <option value="random">ランダム出題</option>
+              <option value="chrono">年代順（古い順）</option>
+              <option value="weak_first">苦手・未演習を優先</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btnStartQuiz">クイズを開始</button>
+        </div>
+      </div>
+
+      <div id="quizStage" class="hidden"></div>
+    </section>
+
+    <!-- タブ2: 暗記カード -->
+    <section id="tab-cards" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content: space-between;">
+          <div class="row">
+            <select id="cardOrder">
+              <option value="chrono">年代順（流れ重視）</option>
+              <option value="random">ランダム</option>
+              <option value="weak_first">苦手を先頭に</option>
+            </select>
+            <span class="muted" style="font-size:0.8rem;">←左スワイプ:苦手 / 右スワイプ:習得→ / タップで裏返す</span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnStartCards">カード再構成</button>
+        </div>
+      </div>
+      <div id="cardStage"></div>
+    </section>
+
+    <!-- タブ3: 年代順並び替え -->
+    <section id="tab-order" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content: space-between;">
+          <span class="muted" style="font-size:0.85rem;">抽出範囲から異なる時期の4出来事をピックアップ。古い順にタップして並べてね！</span>
+          <button class="btn btn-primary" id="btnNewOrder">新しい並び替え問題</button>
+        </div>
+      </div>
+      <div id="orderStage"></div>
+    </section>
+
+    <!-- タブ4: 辞書・年表 -->
+    <section id="tab-dict" class="hidden">
+      <div class="panel">
+        <div class="row">
+          <input type="text" id="dictSearch" placeholder="用語・作品・人物・共テトラップ・論述ワードで全文検索..." style="flex:1; min-width:220px;" />
+          <select id="dictSort">
+            <option value="chrono_asc">年代順（古い→新しい）</option>
+            <option value="chrono_desc">年代順（新しい→古い）</option>
+            <option value="id">ID・ファイル順</option>
           </select>
-          <button class="ghost-btn" id="quizMistakeOnlyBtn" onclick="toggleQuizMistakeOnly()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-            ミス集中 (<span id="quizMistakeCount" class="mono">0</span>)
-          </button>
-          <button class="ghost-btn" id="quizUnmasteredOnlyBtn" onclick="toggleQuizUnmasteredOnly()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
-            未習得のみ (<span id="quizUnmasteredCount" class="mono">0</span>)
-          </button>
-        </div>
-        <button class="ghost-btn" onclick="startQuiz(true)">最初からやり直す</button>
-      </div>
-      <div class="panel quiz-card" id="quizContainer"></div>
-    </section>
-
-    <!-- TAB 2: Flashcards -->
-    <section id="view-cards" style="display:none">
-      <div class="controls-bar">
-        <div class="controls-group">
-          <button class="ghost-btn" id="fcMistakeOnlyBtn" onclick="toggleFcMistakeOnly()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-            要復習のみ (<span id="fcMistakeCount" class="mono">0</span>)
-          </button>
-          <button class="ghost-btn" id="fcUnmasteredOnlyBtn" onclick="toggleFcUnmasteredOnly()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
-            未習得のみ (<span id="fcUnmasteredCount" class="mono">0</span>)
-          </button>
-          <select id="fcOrderSelect" class="select-pill" onchange="onFcOrderChange()">
-            <option value="year_asc">並び順：年代順（古い順）</option>
-            <option value="year_desc">並び順：年代順（新しい順）</option>
-            <option value="shuffle">並び順：シャッフル</option>
-          </select>
-        </div>
-        <div class="controls-group">
-          <span class="mono" style="font-size:12px; color:var(--text-muted)" id="fcCounter">0 / 0</span>
-          <button class="ghost-btn" onclick="initFlashcards(true)">最初から</button>
         </div>
       </div>
-      <div id="fcContainer"></div>
-    </section>
-
-    <!-- TAB 3: Timeline Quiz -->
-    <section id="view-timeline" style="display:none">
-      <div class="controls-bar">
-        <div class="controls-group">
-          <div class="mode-switch">
-            <button class="mode-btn active" id="tlCount3" onclick="setTlCount(3)">3問並べ替え</button>
-            <button class="mode-btn" id="tlCount4" onclick="setTlCount(4)">4問並べ替え</button>
-          </div>
-        </div>
-        <button class="ghost-btn" onclick="startTimeline()">次の問題へ</button>
-      </div>
-      <div class="panel quiz-card" id="timelineContainer"></div>
-    </section>
-
-    <!-- TAB 4: Dictionary -->
-    <section id="view-dict" style="display:none">
-      <div class="search-box">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" id="dictSearchInput" class="search-input" placeholder="用語・人物・作品・西暦・論述キーワードで横断検索（例：1648、ハプスブルク、モスク、銀）..." oninput="onDictFilterChange()" />
-      </div>
-      <div class="controls-bar">
-        <span class="mono" style="font-size:12px; color:var(--text-muted)" id="dictCountLabel">0件表示</span>
-        <select id="dictSortSelect" class="select-pill" onchange="onDictFilterChange()">
-          <option value="year_asc">並び順：年代順（古い順）</option>
-          <option value="year_desc">並び順：年代順（新しい順）</option>
-          <option value="mistake_first">並び順：要復習・ミス優先</option>
-          <option value="unmastered_first">並び順：未習得優先</option>
-        </select>
-      </div>
-      <div class="dict-list" id="dictList"></div>
-    </section>
-
-    <!-- TAB 5: Data Management -->
-    <section id="view-data" style="display:none">
-      <div class="data-grid">
-        <div class="panel data-section">
-          <h3>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            GitHub Pages 連携データ（data/list.json）
-          </h3>
-          <p class="data-desc"><code>data/list.json</code> に登録されたJSONを自動取得します。新しいジャンルをGitHubに追加しても、ジャンル別の途中経過はID基準で安全に引き継がれます。</p>
-          <div class="source-list" id="remoteSourceList"></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="primary-btn" onclick="loadRemoteData(true)">最新データを再取得</button>
-          </div>
-        </div>
-
-        <div class="panel data-section">
-          <h3>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            学習履歴＆途中経過バックアップ（iPhone / iPad / PC 移行用）
-          </h3>
-          <p class="data-desc">要復習リスト・完璧マーク・<strong>ジャンル別のクイズ／単語カード途中経過</strong>・最後のフィルター状態まで丸ごと書き出し・復元できます。</p>
-          <div class="stat-strip">
-            <div class="stat-box">
-              <div class="stat-box-label">習得済み（完璧）</div>
-              <div class="stat-box-val" id="statMasteredVal">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-box-label">要復習・ミス</div>
-              <div class="stat-box-val" id="statMistakesVal">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-box-label">保存中クイズ枠</div>
-              <div class="stat-box-val" id="statQuizSlotsVal">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-box-label">保存中カード枠</div>
-              <div class="stat-box-val" id="statCardSlotsVal">0</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button class="primary-btn" onclick="exportProgress()">学習履歴＋途中経過を書き出す</button>
-            <label class="ghost-btn" style="padding:8px 12px; cursor:pointer;">
-              バックアップを復元する
-              <input type="file" accept=".json" style="display:none" onchange="importProgress(event)" />
-            </label>
-            <button class="ghost-btn" style="padding:8px 12px" onclick="clearSavedSessions()">途中経過だけリセット</button>
-            <button class="ghost-btn" style="padding:8px 12px; color:var(--danger); border-color:var(--danger-border)" onclick="resetProgress()">学習履歴を全消去</button>
-          </div>
-        </div>
-
-        <div class="panel data-section">
-          <h3>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="18" y2="12"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
-            ローカルJSON 追加インポート（テスト・個人用）
-          </h3>
-          <p class="data-desc">NotebookLMで抽出したJSONを、GitHubへ上げる前にこの端末で即プレビュー・追加できます（ブラウザ内に保存）。</p>
-          <textarea id="localJsonPaste" class="json-textarea" placeholder='[{"id": "test_001", "domain": "中国史", "term": "...", ...}] を貼り付け'></textarea>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button class="primary-btn" onclick="importPastedJson()">貼り付けJSONを追加</button>
-            <label class="ghost-btn" style="padding:8px 12px; cursor:pointer;">
-              .jsonファイルを選択
-              <input type="file" accept=".json,.txt" multiple style="display:none" onchange="importJsonFiles(event)" />
-            </label>
-            <button class="ghost-btn" onclick="clearLocalAdditions()" id="btnClearLocal">ローカル追加分をリセット (<span id="localCountSpan" class="mono">0</span>)</button>
-          </div>
-        </div>
+      <div id="dictList" class="dict-list"></div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="btn hidden" id="btnLoadMore">さらに50件表示</button>
       </div>
     </section>
-  </main>
-
-  <div class="toast" id="toast"></div>
+  </div>
 
   <script>
-    // ===== Storage Keys =====
-    const LS_MISTAKES = 'whm_v2_mistakes';
-    const LS_MASTERED = 'whm_v2_mastered';
-    const LS_LOCAL_DATA = 'whm_v2_local_items';
-    const LS_PREFS = 'whm_v2_prefs';
-    const LS_SESSIONS = 'whm_v2_sessions';
-    const LS_UI_STATE = 'whm_v2_ui_state';
+    (() => {
+      "use strict";
 
-    // ===== Helpers for Safe Storage =====
-    function safeReadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
+      const STORAGE_PROGRESS = "whm_progress_v2";
+      const STORAGE_QUIZ_SAVE = "whm_quiz_session_v26";
 
-    // ===== App State =====
-    let remoteItems = [];
-    let localItems = [];
-    let allItems = [];
-    let allItemsById = new Map();
-    let remoteSourcesMeta = [];
+      // v2.6: 新規4地域（東南アジア・アフリカ・古代オリエント・オセアニア）を含む全10エリア定義
+      const REGIONS = [
+        { id: "all", label: "すべて", isNew: false },
+        { id: "orient", label: "古代オリエント・イラン", isNew: true },
+        { id: "east_asia", label: "東アジア・内陸アジア", isNew: false },
+        { id: "sea", label: "東南アジア", isNew: true },
+        { id: "south_asia", label: "インド・南アジア", isNew: false },
+        { id: "middle_east", label: "イスラーム・中東", isNew: false },
+        { id: "europe", label: "ヨーロッパ・ロシア", isNew: false },
+        { id: "africa", label: "アフリカ", isNew: true },
+        { id: "americas", label: "南北アメリカ", isNew: false },
+        { id: "oceania", label: "オセアニア", isNew: true },
+        { id: "global", label: "国際・グローバル", isNew: false }
+      ];
 
-    let mistakes = new Set(safeReadJson(LS_MISTAKES, []));
-    let mastered = new Set(safeReadJson(LS_MASTERED, []));
-    let sessions = safeReadJson(LS_SESSIONS, { quiz: {}, cards: {} });
-    if (!sessions || typeof sessions !== 'object') sessions = { quiz: {}, cards: {} };
-    if (!sessions.quiz) sessions.quiz = {};
-    if (!sessions.cards) sessions.cards = {};
+      const ERAS = [
+        { id: "all", label: "全時代" },
+        { id: "ancient", label: "古代（〜499年）" },
+        { id: "medieval", label: "中世（500〜1499年）" },
+        { id: "early_modern", label: "近世（1500〜1788年）" },
+        { id: "modern", label: "近代（1789〜1913年）" },
+        { id: "contemporary", label: "現代（1914年〜）" }
+      ];
 
-    const prefs = safeReadJson(LS_PREFS, {});
-    const savedUi = safeReadJson(LS_UI_STATE, {});
-
-    let studyMode = prefs.studyMode || 'kyote'; // 'kyote' | 'todai'
-    let theme = prefs.theme || 'dark';
-    let activeTab = ['quiz', 'cards', 'timeline', 'dict', 'data'].includes(savedUi.activeTab) ? savedUi.activeTab : 'quiz';
-    let filterCollapsed = typeof savedUi.filterCollapsed === 'boolean' ? savedUi.filterCollapsed : (window.innerWidth < 640);
-
-    // Multi-axis Filter State (restored from LS_UI_STATE)
-    const savedF = savedUi.filters || {};
-    const filters = {
-      domain: savedF.domain || 'all',
-      subDomain: savedF.subDomain || 'all',
-      levelOnlyKyote: typeof savedF.levelOnlyKyote === 'boolean' ? savedF.levelOnlyKyote : (studyMode === 'kyote'),
-      categories: new Set(Array.isArray(savedF.categories) ? savedF.categories : []),
-      regions: new Set(Array.isArray(savedF.regions) ? savedF.regions : []),
-      macroEras: new Set(Array.isArray(savedF.macroEras) ? savedF.macroEras : []),
-      centuries: new Set(Array.isArray(savedF.centuries) ? savedF.centuries : [])
-    };
-
-    // Quiz State
-    let quizQueue = [];
-    let quizIndex = 0;
-    let quizScore = 0;
-    let quizAnswered = false;
-    let quizResumedFlag = false;
-    let quizFormat = savedUi.quizFormat || 'mix';
-    let quizMistakeOnly = Boolean(savedUi.quizMistakeOnly);
-    let quizUnmasteredOnly = Boolean(savedUi.quizUnmasteredOnly);
-    if (quizMistakeOnly && quizUnmasteredOnly) quizUnmasteredOnly = false;
-    let currentQuizObj = null;
-
-    // Flashcard State
-    let fcList = [];
-    let fcIndex = 0;
-    let fcFlipped = false;
-    let fcResumedFlag = false;
-    let fcHistory = []; // Undo stack: [{ id, prevMistake, prevMastered }]
-    let fcMistakeOnly = Boolean(savedUi.fcMistakeOnly);
-    let fcUnmasteredOnly = Boolean(savedUi.fcUnmasteredOnly);
-    if (fcMistakeOnly && fcUnmasteredOnly) fcUnmasteredOnly = false;
-    let fcOrder = ['year_asc', 'year_desc', 'shuffle'].includes(savedUi.fcOrder) ? savedUi.fcOrder : 'year_asc';
-
-    // Timeline State
-    let tlCount = savedUi.tlCount === 4 ? 4 : 3;
-    let tlItems = [];
-    let tlPlaced = [];
-    let tlChecked = false;
-
-    // ===== Constants =====
-    const REGION_DEFS = [
-      { id: 'europe', label: 'ヨーロッパ' },
-      { id: 'med', label: '古代地中海' },
-      { id: 'islam', label: 'イスラーム・中東' },
-      { id: 'india', label: 'インド・南アジア' },
-      { id: 'east_asia', label: '東アジア' },
-      { id: 'russia', label: 'ロシア・ユーラシア' },
-      { id: 'latam', label: 'ラテンアメリカ・南米' },
-      { id: 'americas_global', label: 'アメリカ・国際' }
-    ];
-
-    const MACRO_ERAS = [
-      { id: 'bce', label: '紀元前', match: (y) => y < 0 },
-      { id: 'ancient', label: '古代 (1–5C)', match: (y) => y >= 1 && y <= 500 },
-      { id: 'medieval', label: '中世 (6–15C)', match: (y) => y >= 501 && y <= 1500 },
-      { id: 'early_mod', label: '近世 (16–18C)', match: (y) => y >= 1501 && y <= 1800 },
-      { id: 'modern_19', label: '近代 (19C)', match: (y) => y >= 1801 && y <= 1900 },
-      { id: 'contemp', label: '現代 (20C〜)', match: (y) => y >= 1901 }
-    ];
-
-    // ===== Helpers =====
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2500);
-    }
-
-    function saveUiState() {
-      const payload = {
-        activeTab,
-        filterCollapsed,
+      const state = {
+        allItems: [],
+        filtered: [],
+        progress: loadJson(STORAGE_PROGRESS, {}),
         filters: {
-          domain: filters.domain,
-          subDomain: filters.subDomain,
-          levelOnlyKyote: filters.levelOnlyKyote,
-          categories: [...filters.categories],
-          regions: [...filters.regions],
-          macroEras: [...filters.macroEras],
-          centuries: [...filters.centuries]
+          region: "all",
+          domain: "all",
+          era: "all",
+          level: "all",
+          status: "all",
+          type: "all",
+          search: ""
         },
-        quizFormat,
-        quizMistakeOnly,
-        quizUnmasteredOnly,
-        fcMistakeOnly,
-        fcUnmasteredOnly,
-        fcOrder,
-        tlCount,
-        dictSort: document.getElementById('dictSortSelect')?.value || 'year_asc',
-        dictSearch: document.getElementById('dictSearchInput')?.value || ''
+        activeTab: "quiz",
+        quiz: null,
+        cards: { list: [], index: 0, flipped: false },
+        order: { items: [], picked: [], checked: false },
+        dictLimit: 50
       };
-      try { localStorage.setItem(LS_UI_STATE, JSON.stringify(payload)); } catch (e) {}
-    }
 
-    function saveSessions() {
-      try { localStorage.setItem(LS_SESSIONS, JSON.stringify(sessions)); } catch (e) {}
-      updateDataStats();
-    }
+      const $ = (id) => document.getElementById(id);
 
-    function saveState() {
-      try {
-        localStorage.setItem(LS_MISTAKES, JSON.stringify([...mistakes]));
-        localStorage.setItem(LS_MASTERED, JSON.stringify([...mastered]));
-        localStorage.setItem(LS_PREFS, JSON.stringify({ studyMode, theme }));
-      } catch (e) {}
-      updateBadges();
-      updateDataStats();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    function getCenturyNum(y) {
-      if (typeof y !== 'number' || Number.isNaN(y) || y === 0) return null;
-      return y < 0 ? -Math.ceil(Math.abs(y) / 100) : Math.ceil(y / 100);
-    }
-
-    function formatCentury(c) {
-      return c < 0 ? `前${Math.abs(c)}C` : `${c}C`;
-    }
-
-    function classifyRegions(item) {
-      const text = [item.domain, item.sub_domain, item.region, item.culture_name, item.term, item.work, ...(item.tags || [])].join(' ');
-      const r = new Set();
-      if (/ギリシャ|ギリシア|アテネ|ヘレニズム|ローマ帝国|共和政ローマ|ビザンツ|コンスタンティノープル|アレクサンドリア|ニケーア|エフェソス|カルケドン|地中海/.test(text)) r.add('med');
-      if (/欧州|ヨーロッパ|フランス|ドイツ|イギリス|イングランド|スペイン|ポルトガル|イタリア|オーストリア|オランダ|スイス|ベルギー|フランク|神聖ローマ|ハプスブルク|プロイセン|ポーランド|バルカン|バチカン|EU|EEC|ECSC|ウェストファリア|ウィーン|ロカルノ|ミュンヘン/.test(text)) r.add('europe');
-      if (/イスラーム|イスラム|中東|オスマン|トルコ|アッバース|ウマイヤ|セルジューク|イル＝ハン|マムルーク|ペルシア|イラン|カージャール|バグダード|コルドバ|グラナダ|スワヒリ|アラブ|シリア|エジプト|パレスチナ/.test(text)) r.add('islam');
-      if (/インド|ガンダーラ|グプタ|ムガル|デリー|シク教|ウルドゥー|アジャンター|エローラ|サンスクリット|ヒンドゥー|ナーランダー/.test(text)) r.add('india');
-      if (/中国|清朝|清|明|元|宋|唐|隋|漢|秦|殷|周|春秋|戦国|魏|晋|南北朝|五胡|五代|遼|金|西夏|日本|朝鮮|韓国|高句麗|百済|新羅|ベトナム|東アジア|南京|北京|下関|天津|満州|長安|洛陽|開封|江南|大都/.test(text)) r.add('east_asia');
-      if (/ロシア|ソ連|ソヴィエト|ユーラシア|モンゴル|匈奴|突厥|ウイグル|イリ|アイグン|ネルチンスク|クリミア|ヤルタ|ワルシャワ|ブレスト/.test(text)) r.add('russia');
-      if (/南米|ラテンアメリカ|メキシコ|ブラジル|ハイチ|インカ|アステカ|ボリバル|キューバ/.test(text)) r.add('latam');
-      if (/アメリカ合衆国|アメリカ|ワシントン|大西洋|サンフランシスコ|ポーツマス|不戦条約|国際連盟|国際連合|新大陸|太平洋/.test(text)) r.add('americas_global');
-      if (r.size === 0) r.add('americas_global');
-      return [...r];
-    }
-
-    function getTopGroup(item, sourceLabel) {
-      if (item.domain === '文化史' || item.culture_name) return '文化史';
-      if ((sourceLabel && /treaties\.json$/i.test(sourceLabel)) || (item.id && /^treaty_/i.test(item.id))) {
-        return '条約・公会議';
-      }
-      if (/条約|公会議/.test(item.domain || '')) return '条約・公会議';
-      return item.domain || 'その他';
-    }
-
-    function normalizeItem(raw, idx, sourceLabel) {
-      const isCulture = raw.domain === '文化史' || Boolean(raw.culture_name && raw.work);
-      const yearNum = typeof raw.year_num === 'number' ? raw.year_num : parseInt(raw.year_num, 10) || 0;
-      const sortYear = typeof raw.sort_year === 'number' ? raw.sort_year : yearNum;
-      const title = isCulture ? (raw.work || raw.term || raw.culture_name) : (raw.term || raw.work);
-      const uid = raw.id || `${isCulture ? 'cul' : 'gen'}_${(title || idx).replace(/\s+/g, '')}_${yearNum}`;
-      return {
-        ...raw,
-        _id: uid,
-        _isCulture: isCulture,
-        _title: title,
-        _summary: isCulture ? (raw.features || raw.summary_card || '') : (raw.summary_card || raw.features || ''),
-        _year: yearNum,
-        _sortYear: sortYear,
-        _century: getCenturyNum(yearNum),
-        _regions: classifyRegions(raw),
-        _topGroup: getTopGroup(raw, sourceLabel),
-        _source: sourceLabel || 'local'
-      };
-    }
-
-    function getFilterSignature() {
-      return [
-        `d=${filters.domain}`,
-        `sd=${filters.subDomain}`,
-        `k=${filters.levelOnlyKyote ? 1 : 0}`,
-        `cat=${[...filters.categories].sort().join(',')}`,
-        `reg=${[...filters.regions].sort().join(',')}`,
-        `me=${[...filters.macroEras].sort().join(',')}`,
-        `cen=${[...filters.centuries].sort((a, b) => a - b).join(',')}`
-      ].join('|');
-    }
-
-    function getQuizSlotKey() {
-      return `${getFilterSignature()}|fmt=${quizFormat}|m=${quizMistakeOnly?1:0}|u=${quizUnmasteredOnly?1:0}`;
-    }
-
-    function getCardSlotKey() {
-      return `${getFilterSignature()}|m=${fcMistakeOnly?1:0}|u=${fcUnmasteredOnly?1:0}|ord=${fcOrder}`;
-    }
-
-    function rebuildAllItems() {
-      const map = new Map();
-      for (const item of [...remoteItems, ...localItems]) {
-        map.set(item._id, item);
-      }
-      allItems = [...map.values()].sort((a, b) => a._sortYear - b._sortYear);
-      allItemsById = new Map(allItems.map(i => [i._id, i]));
-
-      // Validate restored domain/subDomain against loaded items
-      if (allItems.length > 0 && filters.domain !== 'all') {
-        const validDomains = new Set(allItems.map(i => i._topGroup));
-        if (!validDomains.has(filters.domain)) {
-          filters.domain = 'all';
-          filters.subDomain = 'all';
-        } else if (filters.domain === '文化史' && filters.subDomain !== 'all') {
-          const validSubs = new Set(allItems.filter(i => i._topGroup === '文化史').map(i => i.sub_domain || 'その他'));
-          if (!validSubs.has(filters.subDomain)) filters.subDomain = 'all';
-        }
-      }
-
-      document.getElementById('dbMetaSub').textContent = `${allItems.length} ITEMS · PWA v2.5`;
-      document.getElementById('localCountSpan').textContent = localItems.length;
-      renderFilters();
-      updateBadges();
-      updateDataStats();
-      refreshActiveView();
-    }
-
-    function updateBadges() {
-      const filtered = getFilteredItems();
-      const totalValidMistakes = [...mistakes].filter(id => allItemsById.has(id)).length;
-      const filteredMistakes = filtered.filter(i => mistakes.has(i._id)).length;
-      const filteredUnmastered = filtered.filter(i => !mastered.has(i._id)).length;
-
-      const navB = document.getElementById('mistakeNavBadge');
-      navB.textContent = totalValidMistakes;
-      navB.style.display = totalValidMistakes > 0 ? 'inline-block' : 'none';
-
-      document.getElementById('quizMistakeCount').textContent = filteredMistakes;
-      document.getElementById('fcMistakeCount').textContent = filteredMistakes;
-      document.getElementById('quizUnmasteredCount').textContent = filteredUnmastered;
-      document.getElementById('fcUnmasteredCount').textContent = filteredUnmastered;
-    }
-
-    function updateDataStats() {
-      const mEl = document.getElementById('statMasteredVal');
-      if (!mEl) return;
-      const validMastered = [...mastered].filter(id => allItemsById.has(id)).length;
-      const validMistakes = [...mistakes].filter(id => allItemsById.has(id)).length;
-      const activeQuizSlots = Object.values(sessions.quiz || {}).filter(s => s && s.index > 0).length;
-      const activeCardSlots = Object.values(sessions.cards || {}).filter(s => s && s.index > 0).length;
-
-      mEl.textContent = `${validMastered} / ${allItems.length}`;
-      document.getElementById('statMistakesVal').textContent = validMistakes;
-      document.getElementById('statQuizSlotsVal').textContent = activeQuizSlots;
-      document.getElementById('statCardSlotsVal').textContent = activeCardSlots;
-    }
-
-    // ===== Data Loading =====
-    async function loadRemoteData(forceNotice = false) {
-      const statusText = document.getElementById('netStatusText');
-      statusText.textContent = 'LOADING';
-      try {
-        const listRes = await fetch('./data/list.json', { cache: 'no-cache' });
-        if (!listRes.ok) throw new Error('list.json fetch failed');
-        const listData = await listRes.json();
-        const fileEntries = (listData.files || []).map(f => typeof f === 'string' ? { path: f, label: f } : f);
-
-        const loaded = [];
-        const meta = [];
-        await Promise.all(fileEntries.map(async (entry) => {
-          try {
-            const r = await fetch('./' + entry.path.replace(/^\.\//, ''), { cache: 'no-cache' });
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            const arr = await r.json();
-            const norm = (Array.isArray(arr) ? arr : []).map((x, i) => normalizeItem(x, i, entry.path));
-            loaded.push(...norm);
-            meta.push({ path: entry.path, label: entry.label || entry.path, count: norm.length, ok: true });
-          } catch (err) {
-            meta.push({ path: entry.path, label: entry.label || entry.path, count: 0, ok: false });
-          }
-        }));
-
-        remoteItems = loaded;
-        remoteSourcesMeta = meta;
-        document.getElementById('localFileBanner').classList.remove('show');
-        statusText.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
-        rebuildAllItems();
-        renderRemoteSourceList();
-        if (forceNotice) showToast(`最新データを同期しました（計 ${allItems.length}件）`);
-      } catch (err) {
-        statusText.textContent = 'LOCAL';
-        if (location.protocol === 'file:') {
-          document.getElementById('localFileBanner').classList.add('show');
-        }
-        remoteSourcesMeta = [];
-        rebuildAllItems();
-        renderRemoteSourceList();
-      }
-    }
-
-    function loadLocalAdditions() {
-      const raw = safeReadJson(LS_LOCAL_DATA, []);
-      localItems = Array.isArray(raw) ? raw.map((x, i) => normalizeItem(x, i, 'ローカル追加')) : [];
-    }
-
-    // ===== Theme & Study Mode =====
-    function applyThemeAndMode() {
-      document.documentElement.classList.toggle('light', theme === 'light');
-      document.documentElement.classList.toggle('dark', theme !== 'light');
-      document.getElementById('iconSun').style.display = theme === 'dark' ? 'block' : 'none';
-      document.getElementById('iconMoon').style.display = theme === 'light' ? 'block' : 'none';
-
-      document.documentElement.setAttribute('data-study-mode', studyMode);
-      document.getElementById('btnModeKyote').classList.toggle('active', studyMode === 'kyote');
-      document.getElementById('btnModeTodai').classList.toggle('active', studyMode === 'todai');
-    }
-
-    function applyRestoredControls() {
-      const fmtSel = document.getElementById('quizFormatSelect');
-      if (fmtSel) fmtSel.value = quizFormat;
-
-      document.getElementById('quizMistakeOnlyBtn').classList.toggle('danger-active', quizMistakeOnly);
-      document.getElementById('quizUnmasteredOnlyBtn').classList.toggle('gold-active', quizUnmasteredOnly);
-      document.getElementById('fcMistakeOnlyBtn').classList.toggle('danger-active', fcMistakeOnly);
-      document.getElementById('fcUnmasteredOnlyBtn').classList.toggle('gold-active', fcUnmasteredOnly);
-      const fcOrdSel = document.getElementById('fcOrderSelect');
-      if (fcOrdSel) fcOrdSel.value = fcOrder;
-
-      document.getElementById('tlCount3').classList.toggle('active', tlCount === 3);
-      document.getElementById('tlCount4').classList.toggle('active', tlCount === 4);
-
-      if (savedUi.dictSort) {
-        const ds = document.getElementById('dictSortSelect');
-        if (ds) ds.value = savedUi.dictSort;
-      }
-      if (typeof savedUi.dictSearch === 'string') {
-        const di = document.getElementById('dictSearchInput');
-        if (di) di.value = savedUi.dictSearch;
-      }
-
-      document.getElementById('filterBody').classList.toggle('collapsed', filterCollapsed);
-      document.getElementById('filterChevron').style.transform = filterCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
-
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
-      ['quiz', 'cards', 'timeline', 'dict', 'data'].forEach(t => {
-        document.getElementById(`view-${t}`).style.display = t === activeTab ? 'block' : 'none';
-      });
-      document.getElementById('globalFilterPanel').style.display = activeTab === 'data' ? 'none' : 'block';
-    }
-
-    function toggleTheme() {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      applyThemeAndMode();
-      saveState();
-    }
-
-    function setStudyMode(mode) {
-      studyMode = mode;
-      filters.levelOnlyKyote = (mode === 'kyote');
-      applyThemeAndMode();
-      saveState();
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-      showToast(mode === 'kyote' ? '共テモード：頻出事項＆ひっかけ対策に最適化' : '東大二次モード：全レベル＆論述視点を展開');
-    }
-
-    // ===== Multi-Axis Filter Engine =====
-    function getFilteredItems() {
-      return allItems.filter(item => {
-        if (filters.levelOnlyKyote && item.level && item.level !== '共テ必須') return false;
-        if (filters.domain !== 'all' && item._topGroup !== filters.domain) return false;
-        if (filters.domain === '文化史' && filters.subDomain !== 'all' && item.sub_domain !== filters.subDomain) return false;
-        if (filters.categories.size > 0 && !filters.categories.has(item.category || '')) return false;
-        if (filters.regions.size > 0 && !item._regions.some(r => filters.regions.has(r))) return false;
-        if (filters.macroEras.size > 0) {
-          const hit = [...filters.macroEras].some(eid => {
-            const def = MACRO_ERAS.find(m => m.id === eid);
-            return def && def.match(item._year);
-          });
-          if (!hit) return false;
-        }
-        if (filters.centuries.size > 0 && !filters.centuries.has(item._century)) return false;
-        return true;
-      });
-    }
-
-    function toggleFilterPanel() {
-      filterCollapsed = !filterCollapsed;
-      document.getElementById('filterBody').classList.toggle('collapsed', filterCollapsed);
-      document.getElementById('filterChevron').style.transform = filterCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
-      saveUiState();
-    }
-
-    function resetAllFilters() {
-      filters.domain = 'all';
-      filters.subDomain = 'all';
-      filters.levelOnlyKyote = false;
-      filters.categories.clear();
-      filters.regions.clear();
-      filters.macroEras.clear();
-      filters.centuries.clear();
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-      showToast('フィルターをリセットしました');
-    }
-
-    function renderFilters() {
-      const filtered = getFilteredItems();
-      document.getElementById('filteredCountBadge').textContent = `該当 ${filtered.length}件`;
-      document.getElementById('activeLevelHint').textContent = filters.levelOnlyKyote ? '共テ必須のみ' : '全レベル';
-
-      // Top Domains
-      const domainCounts = new Map();
-      allItems.forEach(i => domainCounts.set(i._topGroup, (domainCounts.get(i._topGroup) || 0) + 1));
-      const domainEl = document.getElementById('domainChips');
-      let dHtml = `<button class="chip ${filters.domain==='all'?'selected':''}" onclick="setDomainFilter('all')">すべて <span class="c-num">${allItems.length}</span></button>`;
-      for (const [g, c] of domainCounts.entries()) {
-        dHtml += `<button class="chip ${filters.domain===g?'selected':''}" onclick="setDomainFilter('${escapeHtml(g)}')">${escapeHtml(g)} <span class="c-num">${c}</span></button>`;
-      }
-      dHtml += `<button class="chip ${filters.levelOnlyKyote?'selected':''}" style="margin-left:auto" onclick="toggleKyoteOnly()">共テ必須のみ</button>`;
-      domainEl.innerHTML = dHtml;
-
-      // Culture Sub-domains
-      const subEl = document.getElementById('subDomainChips');
-      if (filters.domain === '文化史') {
-        const subCounts = new Map();
-        allItems.filter(i => i._topGroup === '文化史').forEach(i => {
-          const sd = i.sub_domain || 'その他';
-          subCounts.set(sd, (subCounts.get(sd) || 0) + 1);
-        });
-        let sHtml = `<button class="chip ${filters.subDomain==='all'?'selected':''}" onclick="setSubDomainFilter('all')">全系統</button>`;
-        for (const [sd, c] of subCounts.entries()) {
-          sHtml += `<button class="chip ${filters.subDomain===sd?'selected':''}" onclick="setSubDomainFilter('${escapeHtml(sd)}')">${escapeHtml(sd)} <span class="c-num">${c}</span></button>`;
-        }
-        subEl.innerHTML = sHtml;
-        subEl.style.display = 'flex';
-      } else {
-        subEl.style.display = 'none';
-      }
-
-      // Dynamic Categories
-      const catCounts = new Map();
-      allItems.forEach(i => { if (i.category) catCounts.set(i.category, (catCounts.get(i.category) || 0) + 1); });
-      const catRow = document.getElementById('categoryRow');
-      if (catCounts.size >= 2) {
-        catRow.style.display = 'flex';
-        document.getElementById('categoryChips').innerHTML = [...catCounts.entries()].map(([cat, c]) =>
-          `<button class="chip ${filters.categories.has(cat)?'selected':''}" onclick="toggleSetFilter('categories','${escapeHtml(cat)}')">${escapeHtml(cat)} <span class="c-num">${c}</span></button>`
-        ).join('');
-      } else {
-        catRow.style.display = 'none';
-      }
-
-      // Regions
-      const regCounts = new Map();
-      allItems.forEach(i => i._regions.forEach(r => regCounts.set(r, (regCounts.get(r) || 0) + 1)));
-      document.getElementById('regionChips').innerHTML = REGION_DEFS
-        .filter(r => (regCounts.get(r.id) || 0) > 0)
-        .map(r => `<button class="chip ${filters.regions.has(r.id)?'selected':''}" onclick="toggleSetFilter('regions','${r.id}')">${r.label} <span class="c-num">${regCounts.get(r.id)}</span></button>`)
-        .join('');
-
-      // Macro Eras
-      document.getElementById('macroEraChips').innerHTML = MACRO_ERAS.map(m => {
-        const cnt = allItems.filter(i => m.match(i._year)).length;
-        if (!cnt) return '';
-        return `<button class="chip ${filters.macroEras.has(m.id)?'selected':''}" onclick="toggleSetFilter('macroEras','${m.id}')">${m.label} <span class="c-num">${cnt}</span></button>`;
-      }).join('');
-
-      // Centuries
-      const centMap = new Map();
-      allItems.forEach(i => {
-        if (i._century !== null) centMap.set(i._century, (centMap.get(i._century) || 0) + 1);
-      });
-      const sortedCents = [...centMap.keys()].sort((a, b) => a - b);
-      document.getElementById('centuryChips').innerHTML = sortedCents.map(c =>
-        `<button class="chip century-chip ${filters.centuries.has(c)?'selected':''}" onclick="toggleCenturyFilter(${c})">${formatCentury(c)} <span class="c-num">${centMap.get(c)}</span></button>`
-      ).join('');
-
-      updateBadges();
-    }
-
-    function setDomainFilter(val) {
-      filters.domain = val;
-      filters.subDomain = 'all';
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-    }
-    function setSubDomainFilter(val) {
-      filters.subDomain = val;
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-    }
-    function toggleKyoteOnly() {
-      filters.levelOnlyKyote = !filters.levelOnlyKyote;
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-    }
-    function toggleSetFilter(key, val) {
-      if (filters[key].has(val)) filters[key].delete(val);
-      else filters[key].add(val);
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-    }
-    function toggleCenturyFilter(c) {
-      if (filters.centuries.has(c)) filters.centuries.delete(c);
-      else filters.centuries.add(c);
-      saveUiState();
-      renderFilters();
-      refreshActiveView();
-    }
-
-    // ===== Navigation =====
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['quiz', 'cards', 'timeline', 'dict', 'data'].forEach(t => {
-        document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
-      });
-      document.getElementById('globalFilterPanel').style.display = tab === 'data' ? 'none' : 'block';
-      saveUiState();
-      refreshActiveView();
-    }
-
-    function refreshActiveView() {
-      if (activeTab === 'quiz') startQuiz(false);
-      else if (activeTab === 'cards') initFlashcards(false);
-      else if (activeTab === 'timeline') startTimeline();
-      else if (activeTab === 'dict') renderDict();
-      else if (activeTab === 'data') { renderRemoteSourceList(); updateDataStats(); }
-    }
-
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    // ===== TAB 1: 4-Choice Quiz (Per-Slot Auto Resume) =====
-    function onQuizFormatChange() {
-      quizFormat = document.getElementById('quizFormatSelect').value;
-      saveUiState();
-      startQuiz(false);
-    }
-
-    function toggleQuizMistakeOnly() {
-      quizMistakeOnly = !quizMistakeOnly;
-      if (quizMistakeOnly) quizUnmasteredOnly = false;
-      document.getElementById('quizMistakeOnlyBtn').classList.toggle('danger-active', quizMistakeOnly);
-      document.getElementById('quizUnmasteredOnlyBtn').classList.toggle('gold-active', quizUnmasteredOnly);
-      saveUiState();
-      startQuiz(false);
-    }
-
-    function toggleQuizUnmasteredOnly() {
-      quizUnmasteredOnly = !quizUnmasteredOnly;
-      if (quizUnmasteredOnly) quizMistakeOnly = false;
-      document.getElementById('quizUnmasteredOnlyBtn').classList.toggle('gold-active', quizUnmasteredOnly);
-      document.getElementById('quizMistakeOnlyBtn').classList.toggle('danger-active', quizMistakeOnly);
-      saveUiState();
-      startQuiz(false);
-    }
-
-    function buildQuestion(item, mode) {
-      let actualMode = mode;
-      if (mode === 'mix') {
-        if (item._isCulture) {
-          const choices = ['feature_to_work', 'culture_to_work'];
-          if (item.figure && item.figure.trim()) choices.push('work_to_figure');
-          actualMode = choices[Math.floor(Math.random() * choices.length)];
-        } else {
-          actualMode = Math.random() < 0.72 ? 'summary_to_term' : 'term_to_summary';
-        }
-      }
-
-      let promptLabel = '';
-      let questionText = '';
-      let correctText = '';
-      let pool = [];
-
-      const sameGroup = allItems.filter(x => x._id !== item._id && (item._isCulture ? x._isCulture : !x._isCulture));
-      const sameSub = sameGroup.filter(x => item._isCulture ? x.sub_domain === item.sub_domain : x.domain === item.domain);
-
-      if (actualMode === 'work_to_figure') {
-        if (!item._isCulture || !item.figure || !item.figure.trim()) return null;
-        promptLabel = `文化史・人物当て（${item.sub_domain || ''} / ${item.era}）`;
-        questionText = `作品・業績「${item.work}」（${item.culture_name}）に関わる人物は？`;
-        correctText = item.figure;
-        const figPool = [...new Set([...sameSub, ...sameGroup].map(x => x.figure).filter(f => f && f.trim() && f !== correctText))];
-        pool = shuffle(figPool).slice(0, 3);
-      } else if (actualMode === 'culture_to_work') {
-        if (!item._isCulture || !item.culture_name) return null;
-        promptLabel = `文化史・作品当て（${item.sub_domain || ''} / ${item.era}）`;
-        questionText = `「${item.culture_name}」を代表する作品・事項として最も適当なものは？`;
-        correctText = item.work;
-        const wPool = [...new Set([...sameSub, ...sameGroup].filter(x => x.culture_name !== item.culture_name).map(x => x.work).filter(w => w && w !== correctText))];
-        pool = shuffle(wPool).slice(0, 3);
-      } else if (actualMode === 'feature_to_work') {
-        if (!item._isCulture) return null;
-        promptLabel = `文化史・特徴から識別（${item.sub_domain || ''} / ${item.era}）`;
-        questionText = item._summary;
-        correctText = item.figure ? `${item.work}（${item.figure}）` : item.work;
-        const fPool = [...new Set([...sameSub, ...sameGroup].map(x => x.figure ? `${x.work}（${x.figure}）` : x.work).filter(t => t !== correctText))];
-        pool = shuffle(fPool).slice(0, 3);
-      } else if (actualMode === 'term_to_summary') {
-        promptLabel = `${item.domain}・内容選択（${item.era}）`;
-        questionText = `「${item._title}」の内容として最も適当なものはどれか？`;
-        correctText = item._summary;
-        const sPool = [...new Set([...sameSub, ...sameGroup, ...allItems].map(x => x._summary).filter(s => s && s !== correctText))];
-        pool = shuffle(sPool).slice(0, 3);
-      } else {
-        promptLabel = `${item.domain}・用語選択（${item.era}）`;
-        questionText = item._summary;
-        correctText = item._title;
-        const dList = (item.distractors || []).filter(d => d && d !== correctText);
-        const fallback = [...new Set([...sameSub, ...sameGroup, ...allItems].map(x => x._title).filter(t => t && t !== correctText && !dList.includes(t)))];
-        pool = [...dList.slice(0, 3)];
-        while (pool.length < 3 && fallback.length > 0) pool.push(fallback.shift());
-      }
-
-      if (pool.length < 3) return null;
-      const options = shuffle([correctText, ...pool.slice(0, 3)]);
-      return { item, actualMode, promptLabel, questionText, correctText, options };
-    }
-
-    function saveQuizSession(overrideIndex = null) {
-      const slotKey = getQuizSlotKey();
-      const idxToSave = overrideIndex !== null ? overrideIndex : quizIndex;
-      if (quizQueue.length === 0 || idxToSave >= quizQueue.length) {
-        delete sessions.quiz[slotKey];
-      } else {
-        sessions.quiz[slotKey] = {
-          entries: quizQueue.map(q => ({ id: q.item._id, mode: q.actualMode })),
-          index: idxToSave,
-          score: quizScore,
-          updatedAt: Date.now()
-        };
-      }
-      saveSessions();
-    }
-
-    function startQuiz(forceRestart = false) {
-      quizFormat = document.getElementById('quizFormatSelect').value;
-      let base = getFilteredItems();
-      if (quizMistakeOnly) base = base.filter(i => mistakes.has(i._id));
-      else if (quizUnmasteredOnly) base = base.filter(i => !mastered.has(i._id));
-
-      const baseMap = new Map(base.map(i => [i._id, i]));
-      const slotKey = getQuizSlotKey();
-      const saved = !forceRestart ? sessions.quiz[slotKey] : null;
-
-      if (forceRestart) {
-        delete sessions.quiz[slotKey];
-        saveSessions();
-      }
-
-      quizResumedFlag = false;
-
-      if (saved && Array.isArray(saved.entries) && saved.entries.length > 0 && saved.index > 0 && saved.index < saved.entries.length) {
-        // Restore saved order for items still valid in current pool + append any newly added items
-        const rebuilt = [];
-        const usedIds = new Set();
-        for (const ent of saved.entries) {
-          const item = allItemsById.get(ent.id);
-          if (!item) continue;
-          // Keep already-answered prefix items so index stays aligned; for remaining items ensure still in base
-          const isPast = rebuilt.length < saved.index;
-          if (!isPast && !baseMap.has(ent.id)) continue;
-          const q = buildQuestion(item, ent.mode || quizFormat);
-          if (q) {
-            rebuilt.push(q);
-            usedIds.add(ent.id);
-          }
-        }
-        // Append newly added items from GitHub updates to the end
-        const newcomers = shuffle(base.filter(i => !usedIds.has(i._id)));
-        for (const item of newcomers) {
-          const q = buildQuestion(item, quizFormat);
-          if (q) rebuilt.push(q);
-        }
-
-        if (rebuilt.length > 0 && saved.index < rebuilt.length) {
-          quizQueue = rebuilt;
-          quizIndex = Math.min(saved.index, rebuilt.length - 1);
-          quizScore = Math.min(saved.score || 0, quizIndex);
-          quizAnswered = false;
-          quizResumedFlag = true;
-          saveQuizSession();
-          renderQuiz();
-          return;
-        }
-      }
-
-      // Fresh quiz session
-      const built = [];
-      for (const item of shuffle(base)) {
-        const q = buildQuestion(item, quizFormat);
-        if (q) built.push(q);
-      }
-      quizQueue = built;
-      quizIndex = 0;
-      quizScore = 0;
-      quizAnswered = false;
-      saveQuizSession();
-      renderQuiz();
-      if (forceRestart && built.length > 0) showToast('最初からシャッフルして開始しました');
-    }
-
-    function renderQuiz() {
-      const el = document.getElementById('quizContainer');
-      if (quizQueue.length === 0) {
-        el.innerHTML = `<div class="empty-state">${quizUnmasteredOnly ? 'この条件の項目はすべて習得済みです！' : '条件に合う出題データがありません。'}<br>出題形式や多軸フィルターを少し広げてみてください。</div>`;
-        return;
-      }
-      if (quizIndex >= quizQueue.length) {
-        const pct = Math.round((quizScore / quizQueue.length) * 100);
-        el.innerHTML = `
-          <div style="text-align:center; padding:26px 10px;">
-            <div class="quiz-prompt-label">SESSION COMPLETE</div>
-            <div class="mono" style="font-size:44px; font-weight:700; color:var(--accent-text); margin:8px 0;">${pct}%</div>
-            <p style="color:var(--text-muted); margin-bottom:20px;">${quizQueue.length}問中 <strong class="mono" style="color:var(--text)">${quizScore}</strong> 問正解</p>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-              <button class="primary-btn" onclick="startQuiz(true)">もう1周チャレンジ</button>
-              ${mistakes.size > 0 ? `<button class="ghost-btn danger-active" style="padding:9px 14px" onclick="quizMistakeOnly=true;quizUnmasteredOnly=false;applyRestoredControls();saveUiState();startQuiz(true)">ミスした問題だけ復習</button>` : ''}
-            </div>
-          </div>`;
-        return;
-      }
-
-      const q = quizQueue[quizIndex];
-      currentQuizObj = q;
-      const pct = ((quizIndex) / quizQueue.length) * 100;
-      const letters = ['A', 'B', 'C', 'D'];
-
-      el.innerHTML = `
-        <div class="quiz-progress">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="mono">Q ${quizIndex + 1} / ${quizQueue.length}</span>
-            ${quizResumedFlag ? `<span class="tag resume">自動再開</span>` : ''}
-          </div>
-          <span class="mono">SCORE: ${quizScore}</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        <div class="meta-row" style="margin-bottom:10px">
-          <span class="tag era">${escapeHtml(q.item.era)}</span>
-          <span class="tag ${q.item.level==='共テ必須'?'kyote':'todai'}">${escapeHtml(q.item.level || '共テ必須')}</span>
-          ${q.item.region ? `<span class="tag">${escapeHtml(q.item.region)}</span>` : ''}
-        </div>
-        <div class="quiz-prompt-label">${escapeHtml(q.promptLabel)}</div>
-        <div class="quiz-question">${escapeHtml(q.questionText)}</div>
-        <div class="options-grid" id="quizOptions">
-          ${q.options.map((opt, idx) => `
-            <button class="option-btn" onclick="answerQuiz(${idx})">
-              <span class="option-idx">${letters[idx]}</span>
-              <span>${escapeHtml(opt)}</span>
-            </button>`).join('')}
-        </div>
-        <div id="quizFeedbackArea"></div>
-      `;
-    }
-
-    function answerQuiz(idx) {
-      if (quizAnswered) return;
-      quizAnswered = true;
-      quizResumedFlag = false;
-      const q = currentQuizObj;
-      const chosen = q.options[idx];
-      const isCorrect = chosen === q.correctText;
-
-      const btns = document.querySelectorAll('#quizOptions .option-btn');
-      btns.forEach((b, i) => {
-        b.disabled = true;
-        if (q.options[i] === q.correctText) b.classList.add('correct');
-        else if (i === idx) b.classList.add('wrong');
-      });
-
-      if (isCorrect) {
-        quizScore++;
-        mastered.add(q.item._id);
-        if (quizMistakeOnly) mistakes.delete(q.item._id);
-      } else {
-        mistakes.add(q.item._id);
-        mastered.delete(q.item._id);
-      }
-      saveState();
-      // Save progress pointing to next question so closing after reading feedback resumes cleanly
-      saveQuizSession(quizIndex + 1);
-
-      const item = q.item;
-      const showDeep = studyMode === 'todai';
-      const deepHtml = buildDeepInsightsHtml(item);
-
-      document.getElementById('quizFeedbackArea').innerHTML = `
-        <div class="feedback-box">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <strong style="color:${isCorrect ? 'var(--ok)' : 'var(--danger)'}; font-size:15px;">
-              ${isCorrect ? '正解！' : '不正解 — 要復習リストに追加しました'}
-            </strong>
-            <span class="mono" style="font-size:12px; color:var(--text-muted)">${escapeHtml(item._title)}（${escapeHtml(item.era)}）</span>
-          </div>
-          <div style="font-size:13px; color:var(--text);">${escapeHtml(item._summary)}</div>
-          ${item.kyote_trap ? `
-            <div class="trap-box">
-              <div class="trap-title">共テひっかけ注意</div>
-              <div>${escapeHtml(item.kyote_trap)}</div>
-            </div>` : ''}
-          ${showDeep ? deepHtml : (deepHtml ? `
-            <div>
-              <button class="ghost-btn" onclick="this.nextElementSibling.style.display='grid'; this.style.display='none';">東大二次・論述ポイントを開く</button>
-              <div style="display:none; margin-top:8px">${deepHtml}</div>
-            </div>` : '')}
-          <div style="display:flex; justify-content:flex-end; margin-top:4px;">
-            <button class="primary-btn" onclick="nextQuiz()">次の問題へ</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function nextQuiz() {
-      quizIndex++;
-      quizAnswered = false;
-      saveQuizSession();
-      renderQuiz();
-    }
-
-    function buildDeepInsightsHtml(item) {
-      const blocks = [];
-      if (item.why_background) blocks.push({ t: '背景・原因（Why）', v: item.why_background });
-      if (item.foreign_relation) blocks.push({ t: '外国との関係・国際的影響', v: item.foreign_relation });
-      if (item.essay_point) blocks.push({ t: '東大二次・論述の視点', v: item.essay_point });
-      if (!blocks.length) return '';
-      return `<div class="essay-grid">${blocks.map(b => `
-        <div class="essay-block">
-          <div class="essay-block-title">${b.t}</div>
-          <div>${escapeHtml(b.v)}</div>
-        </div>`).join('')}</div>`;
-    }
-
-    // ===== TAB 2: Flashcards (Per-Slot Auto Resume + Undo Back Button + Swipe + Keyboard) =====
-    function toggleFcMistakeOnly() {
-      fcMistakeOnly = !fcMistakeOnly;
-      if (fcMistakeOnly) fcUnmasteredOnly = false;
-      document.getElementById('fcMistakeOnlyBtn').classList.toggle('danger-active', fcMistakeOnly);
-      document.getElementById('fcUnmasteredOnlyBtn').classList.toggle('gold-active', fcUnmasteredOnly);
-      saveUiState();
-      initFlashcards(false);
-    }
-
-    function toggleFcUnmasteredOnly() {
-      fcUnmasteredOnly = !fcUnmasteredOnly;
-      if (fcUnmasteredOnly) fcMistakeOnly = false;
-      document.getElementById('fcUnmasteredOnlyBtn').classList.toggle('gold-active', fcUnmasteredOnly);
-      document.getElementById('fcMistakeOnlyBtn').classList.toggle('danger-active', fcMistakeOnly);
-      saveUiState();
-      initFlashcards(false);
-    }
-
-    function sortFlashcardItems(items, order) {
-      if (order === 'shuffle') return shuffle(items);
-      if (order === 'year_desc') {
-        return [...items].sort((a, b) => (b._sortYear - a._sortYear) || String(a._id).localeCompare(String(b._id)));
-      }
-      return [...items].sort((a, b) => (a._sortYear - b._sortYear) || String(a._id).localeCompare(String(b._id)));
-    }
-
-    function onFcOrderChange() {
-      fcOrder = document.getElementById('fcOrderSelect').value;
-      saveUiState();
-      initFlashcards(false);
-    }
-
-    function saveCardSession() {
-      const slotKey = getCardSlotKey();
-      if (fcList.length === 0 || fcIndex >= fcList.length) {
-        delete sessions.cards[slotKey];
-      } else {
-        sessions.cards[slotKey] = {
-          orderIds: fcList.map(i => i._id),
-          index: fcIndex,
-          flipped: fcFlipped,
-          history: fcHistory.slice(-60),
-          updatedAt: Date.now()
-        };
-      }
-      saveSessions();
-    }
-
-    function initFlashcards(forceRestart = false) {
-      let base = getFilteredItems();
-      if (fcMistakeOnly) base = base.filter(i => mistakes.has(i._id));
-      else if (fcUnmasteredOnly) base = base.filter(i => !mastered.has(i._id));
-
-      const baseMap = new Map(base.map(i => [i._id, i]));
-      const slotKey = getCardSlotKey();
-      const saved = !forceRestart ? sessions.cards[slotKey] : null;
-
-      if (forceRestart) {
-        delete sessions.cards[slotKey];
-        saveSessions();
-      }
-
-      fcResumedFlag = false;
-
-      if (saved && Array.isArray(saved.orderIds) && saved.orderIds.length > 0 && saved.index > 0 && saved.index < saved.orderIds.length) {
-        const pastItems = [];
-        const remainItems = [];
-        const usedIds = new Set();
-        for (let i = 0; i < saved.orderIds.length; i++) {
-          const id = saved.orderIds[i];
-          const item = allItemsById.get(id);
-          if (!item) continue;
-          if (pastItems.length < saved.index) {
-            pastItems.push(item);
-            usedIds.add(id);
-          } else if (baseMap.has(id)) {
-            remainItems.push(item);
-            usedIds.add(id);
-          }
-        }
-        const newcomers = base.filter(i => !usedIds.has(i._id));
-        const tail = (fcOrder === 'shuffle')
-          ? [...remainItems, ...shuffle(newcomers)]
-          : sortFlashcardItems([...remainItems, ...newcomers], fcOrder);
-        const rebuilt = [...pastItems, ...tail];
-
-        if (rebuilt.length > 0 && pastItems.length < rebuilt.length) {
-          fcList = rebuilt;
-          fcIndex = pastItems.length;
-          fcFlipped = Boolean(saved.flipped);
-          fcHistory = Array.isArray(saved.history) ? saved.history : [];
-          fcResumedFlag = true;
-          saveCardSession();
-          renderFlashcard();
-          return;
-        }
-      }
-
-      fcList = sortFlashcardItems(base, fcOrder);
-      fcIndex = 0;
-      fcFlipped = false;
-      fcHistory = [];
-      saveCardSession();
-      renderFlashcard();
-      if (forceRestart && fcList.length > 0) {
-        const ordLabel = fcOrder === 'year_asc' ? '年代順（古い順）' : (fcOrder === 'year_desc' ? '年代順（新しい順）' : 'シャッフル');
-        showToast(`${ordLabel}で1枚目から再開しました`);
-      }
-    }
-
-    function renderFlashcard() {
-      const el = document.getElementById('fcContainer');
-      const counter = document.getElementById('fcCounter');
-      if (fcList.length === 0) {
-        counter.textContent = '0 / 0';
-        el.innerHTML = `<div class="panel empty-state">${fcUnmasteredOnly ? 'この条件のカードはすべて習得済み（完璧）です！' : '表示できる単語カードがありません。'}</div>`;
-        return;
-      }
-      if (fcIndex >= fcList.length) {
-        counter.textContent = `完了 (${fcList.length})`;
-        el.innerHTML = `
-          <div class="panel empty-state">
-            <div style="font-size:18px; font-weight:700; color:var(--text); margin-bottom:8px;">全 ${fcList.length} 枚のカードを周回完了！</div>
-            <p style="margin-bottom:18px">要復習マークしたカードだけもう1周すると定着が一気に跳ね上がります。</p>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-              <button class="primary-btn" onclick="initFlashcards(true)">最初からもう1周</button>
-              <button class="ghost-btn" style="padding:9px 14px" onclick="goBackFlashcard()">最後のカードに戻る</button>
-            </div>
-          </div>`;
-        return;
-      }
-
-      const item = fcList[fcIndex];
-      counter.textContent = `${fcIndex + 1} / ${fcList.length}`;
-      const deepHtml = buildDeepInsightsHtml(item);
-      const isMistake = mistakes.has(item._id);
-      const isMastered = mastered.has(item._id);
-      const pct = (fcIndex / fcList.length) * 100;
-      const canGoBack = fcIndex > 0;
-
-      const frontBody = `
-        <div class="meta-row">
-          <span class="tag era">${escapeHtml(item.era)}</span>
-          <span class="tag">${escapeHtml(item._topGroup)}</span>
-          ${item.sub_domain ? `<span class="tag">${escapeHtml(item.sub_domain)}</span>` : ''}
-          ${isMistake ? `<span class="tag" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)">要復習</span>` : ''}
-          ${isMastered && !isMistake ? `<span class="tag kyote">習得済</span>` : ''}
-          ${fcResumedFlag ? `<span class="tag resume" style="margin-left:auto">自動再開</span>` : ''}
-        </div>
-        <div class="fc-front-main">
-          <div class="fc-term">${escapeHtml(item._title)}</div>
-          ${item._isCulture && item.culture_name ? `<div class="fc-sub">${escapeHtml(item.culture_name)}${item.figure ? ' / ' + escapeHtml(item.figure) : ''}</div>` : (item.region ? `<div class="fc-sub">${escapeHtml(item.region)}</div>` : '')}
-        </div>
-        <div class="fc-hint">タップまたは Space キーで裏面を表示</div>
-      `;
-
-      const backBody = `
-        <div>
-          <div class="meta-row" style="margin-bottom:12px;">
-            <span class="tag era">${escapeHtml(item.era)}</span>
-            <strong style="font-size:15px">${escapeHtml(item._title)}</strong>
-          </div>
-          ${item._isCulture && item.figure ? `<div style="font-size:13px; color:var(--accent-text); font-weight:600; margin-bottom:6px;">人物：${escapeHtml(item.figure)} / 文化：${escapeHtml(item.culture_name)}</div>` : ''}
-          <div style="font-size:14px; line-height:1.65; margin-bottom:12px;">${escapeHtml(item._summary)}</div>
-          ${item.kyote_trap ? `<div class="trap-box" style="margin-bottom:10px;"><div class="trap-title">共テひっかけ注意</div><div>${escapeHtml(item.kyote_trap)}</div></div>` : ''}
-          ${studyMode === 'todai' ? deepHtml : (deepHtml ? `
-            <div onclick="event.stopPropagation()">
-              <button class="ghost-btn" onclick="this.nextElementSibling.style.display='grid'; this.style.display='none';">二次・論述ポイントを見る</button>
-              <div style="display:none; margin-top:8px">${deepHtml}</div>
-            </div>` : '')}
-        </div>
-        <div class="fc-hint" style="margin-top:14px">左スワイプ＝要復習 ／ 右スワイプ＝完璧</div>
-      `;
-
-      el.innerHTML = `
-        <div class="fc-progress-wrap">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-muted); margin-bottom:5px;">
-            <span class="mono">${fcOrder === 'year_asc' ? 'CHRONOLOGICAL ↑ 古い順' : (fcOrder === 'year_desc' ? 'CHRONOLOGICAL ↓ 新しい順' : 'SHUFFLE ランダム')}</span>
-            <span class="mono" style="color:var(--accent-text)">${escapeHtml(item.era)}</span>
-          </div>
-          <div class="progress-track" style="margin-bottom:0"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </div>
-        <div class="fc-stage">
-          <div class="fc-card" id="activeFcCard" onclick="flipFlashcard()">
-            <span class="swipe-stamp left" id="stampLeft">要復習</span>
-            <span class="swipe-stamp right" id="stampRight">完璧！</span>
-            ${fcFlipped ? backBody : frontBody}
-          </div>
-        </div>
-        <div class="fc-actions">
-          <button class="fc-btn review" onclick="markFlashcard(false)">← 要復習</button>
-          <button class="fc-btn master" onclick="markFlashcard(true)">完璧 →</button>
-        </div>
-        <div class="fc-sub-actions">
-          <button class="fc-btn undo" ${canGoBack ? '' : 'disabled'} onclick="goBackFlashcard()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
-            1枚前に戻る（直前の判定も取消）
-          </button>
-          <button class="fc-btn undo" onclick="flipFlashcard()" title="表裏を切り替え">表 / 裏</button>
-        </div>
-        <div class="kbd-hint">Shortcuts: [Space] 表裏 · [←] 要復習 · [→] 完璧 · [Backspace / Z] 1枚前に戻る</div>
-      `;
-
-      bindCardSwipe();
-    }
-
-    function flipFlashcard() {
-      if (fcIndex >= fcList.length) return;
-      fcFlipped = !fcFlipped;
-      saveCardSession();
-      renderFlashcard();
-    }
-
-    function markFlashcard(isMastered) {
-      if (fcIndex >= fcList.length) return;
-      const item = fcList[fcIndex];
-      fcResumedFlag = false;
-
-      // Save undo snapshot before mutating status
-      fcHistory.push({
-        id: item._id,
-        prevMistake: mistakes.has(item._id),
-        prevMastered: mastered.has(item._id)
-      });
-      if (fcHistory.length > 60) fcHistory.shift();
-
-      if (isMastered) {
-        mastered.add(item._id);
-        mistakes.delete(item._id);
-      } else {
-        mistakes.add(item._id);
-        mastered.delete(item._id);
-      }
-      saveState();
-      fcIndex++;
-      fcFlipped = false;
-      saveCardSession();
-      renderFlashcard();
-    }
-
-    function goBackFlashcard() {
-      if (fcIndex <= 0) return;
-      fcResumedFlag = false;
-      fcIndex--;
-      fcFlipped = false;
-
-      const prevItem = fcList[fcIndex];
-      let undone = false;
-      if (fcHistory.length > 0 && prevItem && fcHistory[fcHistory.length - 1].id === prevItem._id) {
-        const snap = fcHistory.pop();
-        if (snap.prevMistake) mistakes.add(snap.id);
-        else mistakes.delete(snap.id);
-        if (snap.prevMastered) mastered.add(snap.id);
-        else mastered.delete(snap.id);
-        saveState();
-        undone = true;
-      }
-
-      saveCardSession();
-      renderFlashcard();
-      showToast(undone ? '1枚前に戻りました（直前の判定を取り消しました）' : '1枚前に戻りました');
-    }
-
-    function bindCardSwipe() {
-      const card = document.getElementById('activeFcCard');
-      if (!card) return;
-      let startX = 0, startY = 0, dx = 0, dragging = false;
-
-      card.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        dx = 0;
-        dragging = true;
-        card.style.transition = 'none';
-      }, { passive: true });
-
-      card.addEventListener('touchmove', (e) => {
-        if (!dragging) return;
-        const curX = e.touches[0].clientX;
-        const curY = e.touches[0].clientY;
-        dx = curX - startX;
-        if (Math.abs(curY - startY) > Math.abs(dx) && Math.abs(dx) < 16) return;
-        const rot = dx * 0.04;
-        card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
-        const sl = document.getElementById('stampLeft');
-        const sr = document.getElementById('stampRight');
-        if (dx < -35) {
-          card.classList.add('swiping-left');
-          card.classList.remove('swiping-right');
-          if (sl) sl.style.opacity = Math.min(1, Math.abs(dx) / 90);
-          if (sr) sr.style.opacity = 0;
-        } else if (dx > 35) {
-          card.classList.add('swiping-right');
-          card.classList.remove('swiping-left');
-          if (sr) sr.style.opacity = Math.min(1, Math.abs(dx) / 90);
-          if (sl) sl.style.opacity = 0;
-        } else {
-          card.classList.remove('swiping-left', 'swiping-right');
-          if (sl) sl.style.opacity = 0;
-          if (sr) sr.style.opacity = 0;
-        }
-      }, { passive: true });
-
-      card.addEventListener('touchend', () => {
-        if (!dragging) return;
-        dragging = false;
-        card.style.transition = 'transform 0.22s ease';
-        if (dx < -85) {
-          markFlashcard(false);
-        } else if (dx > 85) {
-          markFlashcard(true);
-        } else {
-          card.style.transform = '';
-          card.classList.remove('swiping-left', 'swiping-right');
-          const sl = document.getElementById('stampLeft');
-          const sr = document.getElementById('stampRight');
-          if (sl) sl.style.opacity = 0;
-          if (sr) sr.style.opacity = 0;
-        }
-      });
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (activeTab !== 'cards') return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
-      else if (e.code === 'ArrowLeft') { e.preventDefault(); markFlashcard(false); }
-      else if (e.code === 'ArrowRight') { e.preventDefault(); markFlashcard(true); }
-      else if (e.code === 'Backspace' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); goBackFlashcard(); }
-    });
-
-    // ===== TAB 3: Timeline Quiz =====
-    function setTlCount(n) {
-      tlCount = n;
-      document.getElementById('tlCount3').classList.toggle('active', n === 3);
-      document.getElementById('tlCount4').classList.toggle('active', n === 4);
-      saveUiState();
-      startTimeline();
-    }
-
-    function startTimeline() {
-      const pool = shuffle(getFilteredItems().filter(i => i._year !== 0));
-      const picked = [];
-      const usedYears = new Set();
-      for (const item of pool) {
-        if (!usedYears.has(item._sortYear)) {
-          usedYears.add(item._sortYear);
-          picked.push(item);
-          if (picked.length === tlCount) break;
-        }
-      }
-      tlItems = shuffle(picked);
-      tlPlaced = [];
-      tlChecked = false;
-      renderTimeline();
-    }
-
-    function renderTimeline() {
-      const el = document.getElementById('timelineContainer');
-      if (tlItems.length < tlCount) {
-        el.innerHTML = `<div class="empty-state">並べ替えに必要な件数（異なる年代の ${tlCount}件）が不足しています。<br>フィルターを少し広げてみてください。</div>`;
-        return;
-      }
-      const correctOrder = [...tlItems].sort((a, b) => a._sortYear - b._sortYear);
-      const isAllCorrect = tlChecked && tlPlaced.every((it, idx) => it._id === correctOrder[idx]._id);
-
-      let slotsHtml = '';
-      for (let i = 0; i < tlCount; i++) {
-        const it = tlPlaced[i];
-        let cls = 'tl-slot';
-        if (it) cls += ' filled';
-        if (tlChecked && it) {
-          cls += (it._id === correctOrder[i]._id) ? ' correct' : ' wrong';
-        }
-        slotsHtml += `
-          <div class="${cls}" onclick="removeTlSlot(${i})">
-            <span class="tl-num">${i + 1}</span>
-            <div style="flex:1">
-              ${it ? `
-                <div style="font-weight:600; font-size:14px">${escapeHtml(it._title)}</div>
-                ${tlChecked ? `<div class="mono" style="font-size:12px; color:var(--accent-text); margin-top:2px">${escapeHtml(it.era)}</div>` : `<div style="font-size:12px; color:var(--text-muted)">${escapeHtml(it._topGroup)}</div>`}
-              ` : `<span style="font-size:13px; color:var(--text-dim)">${i === 0 ? '最も古い出来事を選択' : (i === tlCount - 1 ? '最も新しい出来事を選択' : `${i+1}番目に古い出来事を選択`)}</span>`}
-            </div>
-            ${it && !tlChecked ? `<span style="font-size:11px; color:var(--text-dim)">戻す</span>` : ''}
-          </div>`;
-      }
-
-      const poolHtml = tlItems.map((it, idx) => {
-        const used = tlPlaced.some(p => p._id === it._id);
-        return `
-          <button class="tl-item-btn" ${used || tlChecked ? 'disabled' : ''} onclick="pickTlItem(${idx})">
-            <div>
-              <div style="font-weight:600; font-size:14px">${escapeHtml(it._title)}</div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:2px">${escapeHtml(it._summary.slice(0, 56))}${it._summary.length > 56 ? '…' : ''}</div>
-            </div>
-            <span class="tag">${escapeHtml(it._topGroup)}</span>
-          </button>`;
-      }).join('');
-
-      let resultHtml = '';
-      if (tlChecked) {
-        resultHtml = `
-          <div class="feedback-box">
-            <strong style="font-size:15px; color:${isAllCorrect ? 'var(--ok)' : 'var(--danger)'}">
-              ${isAllCorrect ? '完全正解！時代感覚バッチリ！' : '惜しい！正しい年代順を確認しよう'}
-            </strong>
-            <div style="display:grid; gap:8px;">
-              ${correctOrder.map((it, idx) => `
-                <div class="essay-block">
-                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:4px;">
-                    <strong style="font-size:14px"><span class="mono" style="color:var(--accent-text)">${idx+1}. [${escapeHtml(it.era)}]</span> ${escapeHtml(it._title)}</strong>
-                    <button class="ghost-btn ${mistakes.has(it._id)?'danger-active':''}" onclick="toggleMistakeFromAnywhere('${escapeHtml(it._id)}'); renderTimeline()">
-                      ${mistakes.has(it._id) ? '要復習済' : '+ 要復習'}
-                    </button>
-                  </div>
-                  <div style="font-size:12px; color:var(--text-muted)">${escapeHtml(it.kyote_trap || it._summary)}</div>
-                </div>`).join('')}
-            </div>
-            <div style="display:flex; justify-content:flex-end;">
-              <button class="primary-btn" onclick="startTimeline()">次の並べ替えへ</button>
-            </div>
-          </div>`;
-      }
-
-      el.innerHTML = `
-        <div class="quiz-prompt-label">CHRONOLOGICAL ORDER (${tlCount} ITEMS)</div>
-        <div style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">下の出来事・文化を<strong>古い順（1 → ${tlCount}）</strong>にタップして並べてください。</div>
-        <div class="tl-slots">${slotsHtml}</div>
-        ${!tlChecked ? `
-          <div class="tl-pool">${poolHtml}</div>
-          <div style="display:flex; justify-content:space-between; gap:10px;">
-            <button class="ghost-btn" onclick="tlPlaced=[]; renderTimeline()">並べ直し</button>
-            <button class="primary-btn" ${tlPlaced.length < tlCount ? 'disabled' : ''} onclick="checkTimeline()">答え合わせ</button>
-          </div>` : resultHtml}
-      `;
-    }
-
-    function pickTlItem(idx) {
-      if (tlChecked || tlPlaced.length >= tlCount) return;
-      const it = tlItems[idx];
-      if (!tlPlaced.some(p => p._id === it._id)) {
-        tlPlaced.push(it);
-        renderTimeline();
-      }
-    }
-    function removeTlSlot(slotIdx) {
-      if (tlChecked || !tlPlaced[slotIdx]) return;
-      tlPlaced.splice(slotIdx, 1);
-      renderTimeline();
-    }
-    function checkTimeline() {
-      tlChecked = true;
-      const correctOrder = [...tlItems].sort((a, b) => a._sortYear - b._sortYear);
-      tlPlaced.forEach((it, idx) => {
-        if (it._id !== correctOrder[idx]._id) mistakes.add(it._id);
-      });
-      saveState();
-      renderTimeline();
-    }
-
-    // ===== TAB 4: Dictionary =====
-    function onDictFilterChange() {
-      saveUiState();
-      renderDict();
-    }
-
-    function renderDict() {
-      const q = (document.getElementById('dictSearchInput').value || '').trim().toLowerCase();
-      const sortBy = document.getElementById('dictSortSelect').value;
-      let items = getFilteredItems();
-
-      if (q) {
-        items = items.filter(i => {
-          const hay = [i._title, i.term, i.work, i.figure, i.culture_name, i.era, i.region, i.domain, i.sub_domain, i._summary, i.kyote_trap, i.why_background, i.foreign_relation, i.essay_point, ...(i.tags || [])].join(' ').toLowerCase();
-          return hay.includes(q);
-        });
-      }
-
-      if (sortBy === 'year_asc') items.sort((a, b) => a._sortYear - b._sortYear);
-      else if (sortBy === 'year_desc') items.sort((a, b) => b._sortYear - a._sortYear);
-      else if (sortBy === 'mistake_first') {
-        items.sort((a, b) => (mistakes.has(b._id) ? 1 : 0) - (mistakes.has(a._id) ? 1 : 0) || a._sortYear - b._sortYear);
-      } else if (sortBy === 'unmastered_first') {
-        items.sort((a, b) => (mastered.has(a._id) ? 1 : 0) - (mastered.has(b._id) ? 1 : 0) || a._sortYear - b._sortYear);
-      }
-
-      document.getElementById('dictCountLabel').textContent = `${items.length}件表示`;
-      const el = document.getElementById('dictList');
-      if (!items.length) {
-        el.innerHTML = `<div class="panel empty-state">該当する項目がありません。</div>`;
-        return;
-      }
-
-      el.innerHTML = items.map(item => {
-        const isM = mistakes.has(item._id);
-        const isMas = mastered.has(item._id);
-        return `
-          <article class="dict-card" id="dict_${escapeHtml(item._id)}">
-            <div class="dict-top" onclick="this.parentElement.classList.toggle('open')">
-              <div style="flex:1">
-                <div class="meta-row" style="margin-bottom:5px">
-                  <span class="tag era">${escapeHtml(item.era)}</span>
-                  <span class="tag">${escapeHtml(item._topGroup)}</span>
-                  ${item.sub_domain ? `<span class="tag">${escapeHtml(item.sub_domain)}</span>` : ''}
-                  <span class="tag ${item.level==='共テ必須'?'kyote':'todai'}">${escapeHtml(item.level || '共テ必須')}</span>
-                  ${isMas && !isM ? `<span class="tag kyote">習得済</span>` : ''}
-                </div>
-                <div class="dict-title">${escapeHtml(item._title)}${item._isCulture && item.figure ? ` <span style="font-size:13px; font-weight:500; color:var(--text-muted)">— ${escapeHtml(item.figure)}</span>` : ''}</div>
-                <div class="dict-summary">${escapeHtml(item._summary)}</div>
-              </div>
-              <button class="ghost-btn ${isM ? 'danger-active' : ''}" onclick="event.stopPropagation(); toggleMistakeFromAnywhere('${escapeHtml(item._id)}'); renderDict()">
-                ${isM ? '要復習' : 'チェック'}
-              </button>
-            </div>
-            <div class="dict-detail">
-              ${item.culture_name ? `<div style="font-size:12px; color:var(--text-muted)">文化・様式名：<strong>${escapeHtml(item.culture_name)}</strong></div>` : ''}
-              ${item.region ? `<div style="font-size:12px; color:var(--text-muted)">地域・関係国：<strong>${escapeHtml(item.region)}</strong></div>` : ''}
-              ${item.kyote_trap ? `<div class="trap-box"><div class="trap-title">共テひっかけ注意</div><div>${escapeHtml(item.kyote_trap)}</div></div>` : ''}
-              ${buildDeepInsightsHtml(item)}
-              ${(item.tags && item.tags.length) ? `<div class="meta-row">${item.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-            </div>
-          </article>`;
-      }).join('');
-    }
-
-    function toggleMistakeFromAnywhere(id) {
-      if (mistakes.has(id)) mistakes.delete(id);
-      else mistakes.add(id);
-      saveState();
-    }
-
-    // ===== TAB 5: Data Management =====
-    function renderRemoteSourceList() {
-      const el = document.getElementById('remoteSourceList');
-      if (!remoteSourcesMeta.length) {
-        el.innerHTML = `<div class="source-row"><span style="color:var(--text-muted)">リモートJSON未読み込み（GitHub Pagesに配置すると自動読み込みされます）</span></div>`;
-        return;
-      }
-      el.innerHTML = remoteSourcesMeta.map(s => `
-        <div class="source-row">
-          <div>
-            <div style="font-weight:600">${escapeHtml(s.label)}</div>
-            <div class="mono" style="font-size:11px; color:var(--text-dim)">${escapeHtml(s.path)}</div>
-          </div>
-          <span class="count-badge" style="${s.ok ? '' : 'color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)'}">
-            ${s.ok ? `${s.count}件` : '読込失敗'}
-          </span>
-        </div>`).join('');
-    }
-
-    function parseJsonText(rawText) {
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
-      if (!Array.isArray(parsed)) throw new Error('JSONは配列 [...] 形式である必要があります');
-      return parsed;
-    }
-
-    function addLocalRawItems(rawArr) {
-      const existing = safeReadJson(LS_LOCAL_DATA, []);
-      const merged = [...existing, ...rawArr];
-      localStorage.setItem(LS_LOCAL_DATA, JSON.stringify(merged));
-      loadLocalAdditions();
-      rebuildAllItems();
-      showToast(`${rawArr.length}件をローカルに追加しました（計 ${allItems.length}件）`);
-    }
-
-    function importPastedJson() {
-      const ta = document.getElementById('localJsonPaste');
-      if (!ta.value.trim()) return;
-      try {
-        const arr = parseJsonText(ta.value);
-        addLocalRawItems(arr);
-        ta.value = '';
-      } catch (e) {
-        showToast('JSONの形式エラー: ' + e.message);
-      }
-    }
-
-    async function importJsonFiles(ev) {
-      const files = [...(ev.target.files || [])];
-      if (!files.length) return;
-      let added = [];
-      for (const f of files) {
+      function loadJson(key, fallback) {
         try {
-          const text = await f.text();
-          const arr = parseJsonText(text);
-          added.push(...arr);
-        } catch (e) {
-          showToast(`${f.name} の読込に失敗: ${e.message}`);
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
         }
       }
-      if (added.length) addLocalRawItems(added);
-      ev.target.value = '';
-    }
 
-    function clearLocalAdditions() {
-      localStorage.removeItem(LS_LOCAL_DATA);
-      localItems = [];
-      rebuildAllItems();
-      showToast('ローカル追加分をリセットしました');
-    }
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(state.progress));
+        } catch {}
+        updateStats();
+      }
 
-    function exportProgress() {
-      saveUiState();
-      const payload = {
-        app: 'WorldHist Master',
-        version: '2.5',
-        exported_at: new Date().toISOString(),
-        mistakes: [...mistakes],
-        mastered: [...mastered],
-        sessions,
-        uiState: safeReadJson(LS_UI_STATE, {}),
-        prefs: { studyMode, theme }
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `worldhist-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('学習履歴と途中経過を書き出しました！');
-    }
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-    async function importProgress(ev) {
-      const f = ev.target.files?.[0];
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        if (Array.isArray(data.mistakes)) mistakes = new Set(data.mistakes);
-        if (Array.isArray(data.mastered)) mastered = new Set(data.mastered);
-        if (data.sessions && typeof data.sessions === 'object') {
-          sessions = {
-            quiz: data.sessions.quiz && typeof data.sessions.quiz === 'object' ? data.sessions.quiz : {},
-            cards: data.sessions.cards && typeof data.sessions.cards === 'object' ? data.sessions.cards : {}
+      function getSortYear(item) {
+        if (typeof item.sort_year === "number" && !Number.isNaN(item.sort_year)) return item.sort_year;
+        if (typeof item.year_num === "number" && !Number.isNaN(item.year_num)) return item.year_num;
+        return 999999;
+      }
+
+      function normalizeLevel(lvl) {
+        const s = String(lvl || "");
+        if (s.includes("共テ")) return "共テ必須";
+        if (s.includes("二次") || s.includes("東大") || s.includes("難関")) return "二次・難関";
+        return "共テ必須";
+      }
+
+      function isCultureItem(item) {
+        return item.domain === "文化史" || Boolean(item.culture_name && item.work);
+      }
+
+      function getTitle(item) {
+        if (isCultureItem(item)) {
+          return item.work || item.figure || item.culture_name || "名称不明";
+        }
+        return item.term || "名称不明";
+      }
+
+      function getSummary(item) {
+        return isCultureItem(item) ? (item.features || "") : (item.summary_card || "");
+      }
+
+      // 地域自動分類ロジック（v2.6: 新4地域と古代/近現代エジプトの精密分離）
+      function classifyRegions(item) {
+        const regions = new Set();
+        const domain = String(item.domain || "");
+        const sub = String(item.sub_domain || "");
+        const reg = String(item.region || "");
+        const cul = String(item.culture_name || "");
+        const tags = Array.isArray(item.tags) ? item.tags.join(" ") : "";
+        const text = `${domain} ${sub} ${reg} ${cul} ${tags}`;
+        const y = typeof item.year_num === "number" ? item.year_num : null;
+
+        // 1. 古代オリエント・イラン
+        if (
+          /古代オリエント|オリエント|メソポタミア|シュメール|アッカド|バビロン|バビロニア|ヒッタイト|フェニキア|アラム|ヘブライ|アッシリア|リディア|メディア|アケメネス|パルティア|ササン|ペルシア|古代イラン/.test(text) ||
+          (/エジプト/.test(text) && y !== null && y <= 642)
+        ) {
+          regions.add("orient");
+        }
+
+        // 2. 東南アジア
+        if (
+          /東南アジア|ベトナム|ヴェトナム|タイ(?!プ)|シャム|ビルマ|ミャンマー|カンボジア|アンコール|ラオス|インドネシア|ジャワ|スマトラ|マレー|マラッカ|シンガポール|フィリピン|ブルネイ|東ティモール|扶南|チャンパー|真臘|シュリーヴィジャヤ|シャイレーンドラ|マジャパヒト|パガン|スコータイ|アユタヤ|インドシナ|ASEAN|ドンソン|ボロブドゥール|プランバナン|バガン/.test(text)
+        ) {
+          regions.add("sea");
+        }
+
+        // 3. アフリカ
+        if (
+          /アフリカ|クシュ|メロエ|アクスム|エチオピア|ガーナ|マリ王国|トンブクトゥ|ソンガイ|スワヒリ|キルワ|ザンジバル|ジンバブウェ|モノモタパ|コンゴ|ベニン|アシャンティ|ダホメ|シエラレオネ|リベリア|ケープ|ブール|南アフリカ|アパルトヘイト|アルジェリア|モロッコ|チュニジア|リビア|ナイジェリア|ケニア|ルワンダ|サハラ|カルタゴ|マグリブ|ファショダ|マフディー|アドワ/.test(text) ||
+          (/エジプト/.test(text) && (y === null || y > 642))
+        ) {
+          regions.add("africa");
+        }
+
+        // 4. オセアニア
+        if (
+          /オセアニア|オーストラリア|ニュージーランド|マオリ|アボリジニ|白豪|ANZUS|ポリネシア|メラネシア|ミクロネシア|クック/.test(text)
+        ) {
+          regions.add("oceania");
+        }
+
+        // 5. 東アジア・内陸アジア
+        if (
+          /中国|中華|朝鮮|韓国|北朝鮮|日本|東アジア|内陸アジア|中央アジア|モンゴル|チベット|吐蕃|匈奴|突厥|ウイグル|ソグド|スキタイ|鮮卑|柔然|渤海|高麗|新羅|百済|高句麗|満州|台湾|ジュンガル|カラハン|オイラト|タタール|元朝|清朝|明朝|唐代|宋代|漢代/.test(text)
+        ) {
+          regions.add("east_asia");
+        }
+
+        // 6. インド・南アジア
+        if (
+          /インド(?!ネシア|シナ)|南アジア|インダス|マウリヤ|クシャーナ|グプタ|ヴァルダナ|デリー|ムガル|パキスタン|バングラデシュ|スリランカ|ガンダーラ|ヒンドゥー|ベンガル|シク教/.test(text)
+        ) {
+          regions.add("south_asia");
+        }
+
+        // 7. イスラーム・中東
+        if (
+          /イスラーム|イスラム|中東|西アジア|アラビア|ウマイヤ|アッバース|ファーティマ|セルジューク|マムルーク|ティムール|オスマン|サファヴィー|カージャール|トルコ|イラク|シリア|パレスチナ|イスラエル|サウジ|湾岸|中東戦争|アラブ|イラン革命|ガズナ|ゴール/.test(text) ||
+          (/イラン/.test(text) && (y === null || y > 651))
+        ) {
+          regions.add("middle_east");
+        }
+
+        // 8. ヨーロッパ・ロシア
+        if (
+          /ヨーロッパ|欧州|西欧|東欧|ギリシャ|ギリシア|ヘレニズム|ローマ|ビザンツ|フランク|ゲルマン|ノルマン|イギリス|英国|ブリテン|アイルランド|フランス|ドイツ|プロイセン|イタリア|スペイン|ポルトガル|オランダ|ネーデルラント|オーストリア|ハプスブルク|スウェーデン|ポーランド|チェコ|ハンガリー|バルカン|ロシア|ソ連|ソヴィエト|ウクライナ|ユーゴ|キリスト教|EU|欧米/.test(text)
+        ) {
+          regions.add("europe");
+        }
+
+        // 9. 南北アメリカ
+        if (
+          /アメリカ|米国|合衆国|北米|南米|中南米|ラテンアメリカ|カナダ|メキシコ|ブラジル|アルゼンチン|ペルー|チリ|キューバ|ハイチ|カリブ|インカ|アステカ|マヤ|新大陸|欧米/.test(text)
+        ) {
+          regions.add("americas");
+        }
+
+        // 10. 国際・グローバル
+        if (
+          /国際|グローバル|テーマ史|公会議|条約|20世紀・現代国際史|歴史総合|世界大戦|冷戦|国連|連盟|三角貿易|銀流通|移民|現代文化/.test(text) ||
+          regions.size === 0
+        ) {
+          regions.add("global");
+        }
+
+        return Array.from(regions);
+      }
+
+      function matchEra(item, eraId) {
+        if (eraId === "all") return true;
+        const y = item.year_num;
+        if (typeof y !== "number" || Number.isNaN(y)) return false;
+        if (eraId === "ancient") return y <= 499;
+        if (eraId === "medieval") return y >= 500 && y <= 1499;
+        if (eraId === "early_modern") return y >= 1500 && y <= 1788;
+        if (eraId === "modern") return y >= 1789 && y <= 1913;
+        if (eraId === "contemporary") return y >= 1914;
+        return true;
+      }
+
+      async function loadAllData() {
+        $("loadStatus").textContent = "data/list.json を読み込み中...";
+        try {
+          const bust = Date.now();
+          const res = await fetch(`./data/list.json?t=${bust}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const listData = await res.json();
+
+          const fileEntries = Array.isArray(listData)
+            ? listData.map((p) => (typeof p === "string" ? { path: p, label: p } : p))
+            : (listData.files || []);
+
+          const results = await Promise.allSettled(
+            fileEntries.map(async (entry) => {
+              const path = entry.path.startsWith("./") || entry.path.startsWith("/") ? entry.path : `./${entry.path}`;
+              const r = await fetch(`${path}?t=${bust}`, { cache: "no-store" });
+              if (!r.ok) throw new Error(`${path}: ${r.status}`);
+              const arr = await r.json();
+              return { entry, arr: Array.isArray(arr) ? arr : [] };
+            })
+          );
+
+          const merged = [];
+          const seenIds = new Set();
+          let loadedFiles = 0;
+
+          for (const resItem of results) {
+            if (resItem.status !== "fulfilled") continue;
+            loadedFiles++;
+            const { entry, arr } = resItem.value;
+            for (let i = 0; i < arr.length; i++) {
+              const raw = arr[i];
+              if (!raw || typeof raw !== "object") continue;
+              const id = String(raw.id || `${entry.path}_${i}`);
+              if (seenIds.has(id)) continue;
+              seenIds.add(id);
+
+              const normalized = {
+                ...raw,
+                id,
+                _source: entry.path,
+                _level: normalizeLevel(raw.level),
+                _isCulture: isCultureItem(raw),
+                _regions: classifyRegions(raw),
+                _sortYear: getSortYear(raw),
+                _searchText: [
+                  raw.term, raw.work, raw.figure, raw.culture_name, raw.domain, raw.sub_domain,
+                  raw.region, raw.era, raw.summary_card, raw.features, raw.kyote_trap,
+                  raw.why_background, raw.foreign_relation, raw.essay_point,
+                  ...(Array.isArray(raw.tags) ? raw.tags : [])
+                ].filter(Boolean).join(" ").toLowerCase()
+              };
+              merged.push(normalized);
+            }
+          }
+
+          state.allItems = merged;
+          const updated = listData.updated_at ? ` / 更新: ${listData.updated_at}` : "";
+          $("loadStatus").textContent = `${loadedFiles}ファイル・${merged.length}件読込完了${updated}`;
+
+          buildFilterChips();
+          applyFilters();
+          checkSavedQuiz();
+        } catch (err) {
+          $("loadStatus").textContent = `読込エラー: ${err.message}`;
+        }
+      }
+
+      function buildFilterChips() {
+        // 地域チップ
+        const regWrap = $("regionChips");
+        regWrap.innerHTML = "";
+        for (const r of REGIONS) {
+          const count = r.id === "all"
+            ? state.allItems.length
+            : state.allItems.filter((x) => x._regions.includes(r.id)).length;
+          const btn = document.createElement("button");
+          btn.className = `chip ${state.filters.region === r.id ? "active" : ""} ${r.isNew ? "new-badge" : ""}`;
+          btn.textContent = `${r.label} (${count})`;
+          btn.onclick = () => {
+            state.filters.region = r.id;
+            buildFilterChips();
+            applyFilters();
           };
-          saveSessions();
+          regWrap.appendChild(btn);
         }
-        if (data.prefs && typeof data.prefs === 'object') {
-          if (data.prefs.studyMode) studyMode = data.prefs.studyMode;
-          if (data.prefs.theme) theme = data.prefs.theme;
-          applyThemeAndMode();
+
+        // ジャンルチップ（domain自動生成）
+        const domMap = new Map();
+        for (const item of state.allItems) {
+          const d = item.domain || "その他";
+          domMap.set(d, (domMap.get(d) || 0) + 1);
         }
-        if (data.uiState && typeof data.uiState === 'object') {
-          localStorage.setItem(LS_UI_STATE, JSON.stringify(data.uiState));
-          const uf = data.uiState.filters || {};
-          filters.domain = uf.domain || 'all';
-          filters.subDomain = uf.subDomain || 'all';
-          if (typeof uf.levelOnlyKyote === 'boolean') filters.levelOnlyKyote = uf.levelOnlyKyote;
-          filters.categories = new Set(Array.isArray(uf.categories) ? uf.categories : []);
-          filters.regions = new Set(Array.isArray(uf.regions) ? uf.regions : []);
-          filters.macroEras = new Set(Array.isArray(uf.macroEras) ? uf.macroEras : []);
-          filters.centuries = new Set(Array.isArray(uf.centuries) ? uf.centuries : []);
-          if (data.uiState.quizFormat) quizFormat = data.uiState.quizFormat;
-          quizMistakeOnly = Boolean(data.uiState.quizMistakeOnly);
-          quizUnmasteredOnly = Boolean(data.uiState.quizUnmasteredOnly);
-          fcMistakeOnly = Boolean(data.uiState.fcMistakeOnly);
-          fcUnmasteredOnly = Boolean(data.uiState.fcUnmasteredOnly);
-          if (['year_asc', 'year_desc', 'shuffle'].includes(data.uiState.fcOrder)) fcOrder = data.uiState.fcOrder;
-          else if (typeof data.uiState.fcShuffled === 'boolean') fcOrder = data.uiState.fcShuffled ? 'shuffle' : 'year_asc';
-          if (data.uiState.tlCount === 3 || data.uiState.tlCount === 4) tlCount = data.uiState.tlCount;
-          if (['quiz', 'cards', 'timeline', 'dict', 'data'].includes(data.uiState.activeTab)) activeTab = data.uiState.activeTab;
-          applyRestoredControls();
+        const domWrap = $("domainChips");
+        domWrap.innerHTML = "";
+        const allDomBtn = document.createElement("button");
+        allDomBtn.className = `chip ${state.filters.domain === "all" ? "active" : ""}`;
+        allDomBtn.textContent = `すべて (${state.allItems.length})`;
+        allDomBtn.onclick = () => {
+          state.filters.domain = "all";
+          buildFilterChips();
+          applyFilters();
+        };
+        domWrap.appendChild(allDomBtn);
+
+        for (const [dom, cnt] of domMap.entries()) {
+          const btn = document.createElement("button");
+          btn.className = `chip ${state.filters.domain === dom ? "active" : ""}`;
+          btn.textContent = `${dom} (${cnt})`;
+          btn.onclick = () => {
+            state.filters.domain = dom;
+            buildFilterChips();
+            applyFilters();
+          };
+          domWrap.appendChild(btn);
         }
-        saveState();
-        renderFilters();
-        refreshActiveView();
-        showToast('学習履歴と途中経過を完全に復元しました！');
-      } catch (e) {
-        showToast('バックアップファイルの読込に失敗しました');
+
+        // 時代チップ
+        const eraWrap = $("eraChips");
+        eraWrap.innerHTML = "";
+        for (const e of ERAS) {
+          const btn = document.createElement("button");
+          btn.className = `chip ${state.filters.era === e.id ? "active" : ""}`;
+          btn.textContent = e.label;
+          btn.onclick = () => {
+            state.filters.era = e.id;
+            buildFilterChips();
+            applyFilters();
+          };
+          eraWrap.appendChild(btn);
+        }
       }
-      ev.target.value = '';
-    }
 
-    function clearSavedSessions() {
-      if (!confirm('クイズと単語カードの「途中経過（何問目・何枚目）」だけをリセットしますか？（要復習や習得済みマークは残ります）')) return;
-      sessions = { quiz: {}, cards: {} };
-      saveSessions();
-      refreshActiveView();
-      showToast('途中経過をリセットしました');
-    }
+      function applyFilters() {
+        const f = state.filters;
+        const q = f.search.trim().toLowerCase();
 
-    function resetProgress() {
-      if (!confirm('要復習リスト・習得済みマーク・途中経過をすべて消去しますか？')) return;
-      mistakes.clear();
-      mastered.clear();
-      sessions = { quiz: {}, cards: {} };
-      saveSessions();
-      saveState();
-      refreshActiveView();
-      showToast('学習履歴をすべて消去しました');
-    }
+        state.filtered = state.allItems.filter((item) => {
+          if (f.region !== "all" && !item._regions.includes(f.region)) return false;
+          if (f.domain !== "all" && item.domain !== f.domain) return false;
+          if (!matchEra(item, f.era)) return false;
+          if (f.level !== "all" && item._level !== f.level) return false;
+          if (f.type === "history" && item._isCulture) return false;
+          if (f.type === "culture" && !item._isCulture) return false;
 
-    // ===== PWA & Init =====
-    window.addEventListener('online', () => { document.getElementById('netStatusText').textContent = 'ONLINE'; });
-    window.addEventListener('offline', () => { document.getElementById('netStatusText').textContent = 'OFFLINE'; });
+          const st = state.progress[item.id] || "unseen";
+          if (f.status === "unmastered" && st === "mastered") return false;
+          if (f.status === "weak" && st !== "weak") return false;
+          if (f.status === "unseen" && st !== "unseen") return false;
+          if (f.status === "mastered" && st !== "mastered") return false;
 
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+          if (q && !item._searchText.includes(q)) return false;
+          return true;
+        });
+
+        state.dictLimit = 50;
+        updateStats();
+        if (state.activeTab === "dict") renderDict();
+        if (state.activeTab === "cards") initCards();
+        if (state.activeTab === "order") initOrderGame();
+      }
+
+      function updateStats() {
+        let mastered = 0;
+        let weak = 0;
+        for (const item of state.allItems) {
+          const st = state.progress[item.id];
+          if (st === "mastered") mastered++;
+          else if (st === "weak") weak++;
+        }
+        $("statFiltered").textContent = state.filtered.length;
+        $("statTotal").textContent = state.allItems.length;
+        $("statMastered").textContent = mastered;
+        $("statWeak").textContent = weak;
+      }
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function setItemStatus(id, status) {
+        if (status === "unseen") delete state.progress[id];
+        else state.progress[id] = status;
+        saveProgress();
+      }
+
+      // ===== 4択クイズ =====
+      function buildQuestion(item) {
+        const poolSame = state.allItems.filter((x) => x.id !== item.id && x.domain === item.domain);
+        const poolAll = state.allItems.filter((x) => x.id !== item.id);
+
+        const pickDistractors = (correctText, extractor) => {
+          const set = new Set([correctText]);
+          const out = [];
+          for (const p of [shuffle(poolSame), shuffle(poolAll)]) {
+            for (const cand of p) {
+              const v = extractor(cand);
+              if (v && !set.has(v)) {
+                set.add(v);
+                out.push(v);
+                if (out.length === 3) return out;
+              }
+            }
+          }
+          return out;
+        };
+
+        // B型（文化史）: 3パターン自動生成
+        if (item._isCulture) {
+          const modes = ["features_to_work", "culture_to_work"];
+          if (item.figure && item.work) modes.push("work_to_figure");
+          const mode = modes[Math.floor(Math.random() * modes.length)];
+
+          if (mode === "work_to_figure") {
+            const ans = item.figure;
+            const dummies = pickDistractors(ans, (x) => x._isCulture ? x.figure : "");
+            return {
+              item,
+              modeLabel: "文化史：作品 → 作者・人物",
+              prompt: `次の作品・業績の作者・中心人物は？\n「${item.work}」（${item.culture_name || ""} / ${item.era || ""}）`,
+              answer: ans,
+              choices: shuffle([ans, ...dummies])
+            };
+          }
+          if (mode === "culture_to_work") {
+            const ans = item.work || item.figure;
+            const dummies = pickDistractors(ans, (x) => x._isCulture ? (x.work || x.figure) : "");
+            return {
+              item,
+              modeLabel: "文化史：文化名・特徴 → 作品・代表事項",
+              prompt: `【${item.culture_name || "文化史"}（${item.era || ""}）】\n${item.features || ""}`,
+              answer: ans,
+              choices: shuffle([ans, ...dummies])
+            };
+          }
+          const ans = item.work || item.culture_name;
+          const dummies = pickDistractors(ans, (x) => x._isCulture ? (x.work || x.culture_name) : "");
+          return {
+            item,
+            modeLabel: "文化史：特徴 → 作品・文化名",
+            prompt: `${item.features || ""}\n（系統：${item.sub_domain || "文化史"} / 時期：${item.era || ""}）`,
+            answer: ans,
+            choices: shuffle([ans, ...dummies])
+          };
+        }
+
+        // A型（通史・歴史総合）
+        const useTermToSummary = Math.random() < 0.25 && item.summary_card;
+        if (useTermToSummary) {
+          const ans = item.summary_card;
+          const dummies = pickDistractors(ans, (x) => !x._isCulture ? x.summary_card : "");
+          return {
+            item,
+            modeLabel: "通史：用語 → 内容",
+            prompt: `「${item.term}」（${item.era || ""} / ${item.region || ""}）の説明として最も適切なものは？`,
+            answer: ans,
+            choices: shuffle([ans, ...dummies])
+          };
+        }
+
+        const ans = item.term;
+        let dummies = Array.isArray(item.distractors)
+          ? item.distractors.map((s) => String(s).trim()).filter((s) => s && s !== ans)
+          : [];
+        dummies = Array.from(new Set(dummies)).slice(0, 3);
+        if (dummies.length < 3) {
+          const extra = pickDistractors(ans, (x) => !x._isCulture ? x.term : "");
+          for (const e of extra) {
+            if (!dummies.includes(e) && dummies.length < 3) dummies.push(e);
+          }
+        }
+
+        return {
+          item,
+          modeLabel: "通史：内容 → 用語",
+          prompt: `${item.summary_card || ""}\n（${item.era || ""} / ${item.region || ""}）`,
+          answer: ans,
+          choices: shuffle([ans, ...dummies])
+        };
+      }
+
+      function saveQuizSession() {
+        if (!state.quiz) return;
+        const compact = {
+          ids: state.quiz.questions.map((q) => q.item.id),
+          index: state.quiz.index,
+          score: state.quiz.score,
+          answers: state.quiz.answers
+        };
+        try { localStorage.setItem(STORAGE_QUIZ_SAVE, JSON.stringify(compact)); } catch {}
+      }
+
+      function clearQuizSession() {
+        try { localStorage.removeItem(STORAGE_QUIZ_SAVE); } catch {}
+        $("resumeBanner").classList.add("hidden");
+      }
+
+      function checkSavedQuiz() {
+        const saved = loadJson(STORAGE_QUIZ_SAVE, null);
+        if (!saved || !Array.isArray(saved.ids) || saved.index >= saved.ids.length) {
+          $("resumeBanner").classList.add("hidden");
+          return;
+        }
+        $("resumeText").textContent = `前回の4択クイズ途中データあり（${saved.index + 1} / ${saved.ids.length} 問目・正答 ${saved.score}問）`;
+        $("resumeBanner").classList.remove("hidden");
+      }
+
+      function startQuiz(resumeData = null) {
+        let selected = [];
+        if (resumeData) {
+          const byId = new Map(state.allItems.map((x) => [x.id, x]));
+          selected = resumeData.ids.map((id) => byId.get(id)).filter(Boolean);
+        } else {
+          if (state.filtered.length === 0) {
+            alert("現在のフィルター条件に一致する問題がありません。条件を緩めてね！");
+            return;
+          }
+          const order = $("quizOrder").value;
+          const count = parseInt($("quizCount").value, 10);
+          let list = [...state.filtered];
+          if (order === "random") list = shuffle(list);
+          else if (order === "chrono") list.sort((a, b) => a._sortYear - b._sortYear);
+          else if (order === "weak_first") {
+            const rank = (x) => state.progress[x.id] === "weak" ? 0 : (!state.progress[x.id] ? 1 : 2);
+            list = shuffle(list).sort((a, b) => rank(a) - rank(b));
+          }
+          selected = list.slice(0, Math.min(count, list.length));
+        }
+
+        if (selected.length === 0) return;
+
+        state.quiz = {
+          questions: selected.map(buildQuestion),
+          index: resumeData ? Math.min(resumeData.index, selected.length - 1) : 0,
+          score: resumeData ? resumeData.score : 0,
+          answers: resumeData ? (resumeData.answers || {}) : {}
+        };
+        $("resumeBanner").classList.add("hidden");
+        $("quizSetup").classList.add("hidden");
+        $("quizStage").classList.remove("hidden");
+        saveQuizSession();
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const qz = state.quiz;
+        const stage = $("quizStage");
+        if (!qz) return;
+
+        if (qz.index >= qz.questions.length) {
+          clearQuizSession();
+          const rate = Math.round((qz.score / qz.questions.length) * 100);
+          stage.innerHTML = `
+            <div class="quiz-card" style="text-align:center;">
+              <h2>セット完了！</h2>
+              <div style="font-size:2rem; font-weight:800; color:var(--accent); margin:10px 0;">
+                ${qz.score} / ${qz.questions.length}（${rate}%）
+              </div>
+              <p class="muted">間違えた問題は自動で「要復習（苦手）」にマークしたよ！</p>
+              <div class="row" style="justify-content:center; margin-top:14px;">
+                <button class="btn btn-primary" id="btnQuizRestart">もう一度やる</button>
+                <button class="btn" id="btnQuizBackSetup">条件選択へ戻る</button>
+              </div>
+            </div>
+          `;
+          $("btnQuizRestart").onclick = () => startQuiz();
+          $("btnQuizBackSetup").onclick = () => {
+            state.quiz = null;
+            stage.classList.add("hidden");
+            $("quizSetup").classList.remove("hidden");
+          };
+          return;
+        }
+
+        const q = qz.questions[qz.index];
+        const item = q.item;
+        const picked = qz.answers[qz.index];
+        const answered = picked !== undefined;
+        const pct = Math.round(((qz.index + (answered ? 1 : 0)) / qz.questions.length) * 100);
+
+        stage.innerHTML = `
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="quiz-card">
+            <div class="q-meta">
+              <span class="badge">${qz.index + 1} / ${qz.questions.length}</span>
+              <span class="badge ${item._level === "二次・難関" ? "badge-todai" : "badge-kyote"}">${esc(item._level)}</span>
+              <span class="badge ${item._isCulture ? "badge-culture" : ""}">${esc(item.domain || "")}</span>
+              <span class="badge">${esc(q.modeLabel)}</span>
+            </div>
+            <div class="q-prompt">${esc(q.prompt)}</div>
+            <div class="choices" id="choiceList"></div>
+            ${answered ? renderExplainHtml(item, picked === q.answer) : ""}
+            <div class="row" style="justify-content:space-between; margin-top:16px;">
+              <div class="row">
+                <button class="btn btn-sm" id="btnPrevQ" ${qz.index === 0 ? "disabled" : ""}>← 前の問題</button>
+                <button class="btn btn-sm" id="btnQuitQuiz">中断して保存</button>
+              </div>
+              <div class="row">
+                ${answered ? `
+                  <button class="btn btn-sm btn-warn" id="btnMarkWeak">苦手に残す</button>
+                  <button class="btn btn-sm btn-ok" id="btnMarkOk">習得済みにする</button>
+                  <button class="btn btn-primary" id="btnNextQ">${qz.index + 1 === qz.questions.length ? "結果を見る" : "次の問題 →"}</button>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const choiceList = $("choiceList");
+        q.choices.forEach((ch) => {
+          const b = document.createElement("button");
+          b.className = "choice-btn";
+          b.textContent = ch;
+          if (answered) {
+            b.disabled = true;
+            if (ch === q.answer) b.classList.add("correct");
+            else if (ch === picked) b.classList.add("wrong");
+          } else {
+            b.onclick = () => {
+              qz.answers[qz.index] = ch;
+              if (ch === q.answer) {
+                qz.score++;
+                if (state.progress[item.id] !== "weak") setItemStatus(item.id, "mastered");
+              } else {
+                setItemStatus(item.id, "weak");
+              }
+              saveQuizSession();
+              renderQuiz();
+            };
+          }
+          choiceList.appendChild(b);
+        });
+
+        $("btnPrevQ").onclick = () => {
+          if (qz.index > 0) { qz.index--; saveQuizSession(); renderQuiz(); }
+        };
+        $("btnQuitQuiz").onclick = () => {
+          saveQuizSession();
+          stage.classList.add("hidden");
+          $("quizSetup").classList.remove("hidden");
+          checkSavedQuiz();
+        };
+        if (answered) {
+          $("btnMarkWeak").onclick = () => { setItemStatus(item.id, "weak"); };
+          $("btnMarkOk").onclick = () => { setItemStatus(item.id, "mastered"); };
+          $("btnNextQ").onclick = () => {
+            qz.index++;
+            saveQuizSession();
+            renderQuiz();
+          };
+        }
+      }
+
+      function renderExplainHtml(item, isCorrect) {
+        const verdict = isCorrect
+          ? `<div style="font-weight:800; color:var(--ok);">正解！ ${esc(getTitle(item))}（${esc(item.era || "")}）</div>`
+          : `<div style="font-weight:800; color:var(--bad);">不正解… 正解は「${esc(getTitle(item))}」（${esc(item.era || "")}）</div>`;
+
+        return `
+          <div class="explain-box">
+            ${verdict}
+            <div class="ex-row"><strong>核心：</strong>${esc(getSummary(item))}</div>
+            ${item._isCulture && item.figure ? `<div class="ex-row"><strong>作者・人物：</strong>${esc(item.figure)} / <strong>文化名：</strong>${esc(item.culture_name || "")}</div>` : ""}
+            ${item.kyote_trap ? `<div class="ex-trap"><strong>共テ対策：</strong>${esc(item.kyote_trap)}</div>` : ""}
+            ${item.why_background ? `<div class="ex-row"><strong>背景（Why）：</strong>${esc(item.why_background)}</div>` : ""}
+            ${item.foreign_relation ? `<div class="ex-row"><strong>対外・連動関係：</strong>${esc(item.foreign_relation)}</div>` : ""}
+            ${item.essay_point ? `<div class="ex-essay"><strong>東大論述視点：</strong>${esc(item.essay_point)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      // ===== 暗記カード =====
+      function initCards() {
+        let list = [...state.filtered];
+        const ord = $("cardOrder").value;
+        if (ord === "chrono") list.sort((a, b) => a._sortYear - b._sortYear);
+        else if (ord === "random") list = shuffle(list);
+        else if (ord === "weak_first") {
+          const rank = (x) => state.progress[x.id] === "weak" ? 0 : (!state.progress[x.id] ? 1 : 2);
+          list.sort((a, b) => rank(a) - rank(b) || a._sortYear - b._sortYear);
+        }
+        state.cards = { list, index: 0, flipped: false };
+        renderCard();
+      }
+
+      function renderCard() {
+        const stage = $("cardStage");
+        const { list, index, flipped } = state.cards;
+        if (!list.length) {
+          stage.innerHTML = `<div class="panel muted">抽出されたカードがありません。フィルター条件を変えてね！</div>`;
+          return;
+        }
+        const item = list[index];
+        const st = state.progress[item.id] || "unseen";
+        const stLabel = st === "mastered" ? "習得済み" : (st === "weak" ? "要復習" : "未演習");
+
+        stage.innerHTML = `
+          <div class="flashcard" id="fcBox">
+            <div>
+              <div class="q-meta">
+                <span class="badge">${index + 1} / ${list.length}</span>
+                <span class="badge ${item._level === "二次・難関" ? "badge-todai" : "badge-kyote"}">${esc(item._level)}</span>
+                <span class="badge">${esc(item.domain || "")}</span>
+                <span class="badge">${esc(item.era || "")}</span>
+                <span class="badge">${stLabel}</span>
+              </div>
+              ${!flipped ? `
+                <div class="fc-front-term">${esc(getTitle(item))}</div>
+                <div class="fc-sub">${esc(item._isCulture ? (item.culture_name || item.sub_domain || "") : (item.region || ""))}</div>
+                <div class="fc-sub" style="margin-top:26px;">（タップして解説を表示）</div>
+              ` : `
+                <div style="font-size:1.15rem; font-weight:800; margin-bottom:8px;">${esc(getTitle(item))}</div>
+                <div class="explain-box" style="margin-top:0;">
+                  <div class="ex-row"><strong>核心：</strong>${esc(getSummary(item))}</div>
+                  ${item._isCulture && item.figure ? `<div class="ex-row"><strong>作者・人物：</strong>${esc(item.figure)}</div>` : ""}
+                  ${item.kyote_trap ? `<div class="ex-trap"><strong>共テ対策：</strong>${esc(item.kyote_trap)}</div>` : ""}
+                  ${item.why_background ? `<div class="ex-row"><strong>背景：</strong>${esc(item.why_background)}</div>` : ""}
+                  ${item.foreign_relation ? `<div class="ex-row"><strong>対外関係：</strong>${esc(item.foreign_relation)}</div>` : ""}
+                  ${item.essay_point ? `<div class="ex-essay"><strong>東大論述視点：</strong>${esc(item.essay_point)}</div>` : ""}
+                </div>
+              `}
+            </div>
+            <div class="row" style="justify-content:space-between; margin-top:16px;" id="fcControls">
+              <button class="btn btn-sm" id="fcPrev" ${index === 0 ? "disabled" : ""}>← 前へ</button>
+              <div class="row">
+                <button class="btn btn-bad btn-sm" id="fcWeak">苦手にして次へ</button>
+                <button class="btn btn-ok btn-sm" id="fcMaster">習得して次へ</button>
+              </div>
+              <button class="btn btn-sm" id="fcNext" ${index >= list.length - 1 ? "disabled" : ""}>次へ →</button>
+            </div>
+          </div>
+        `;
+
+        const box = $("fcBox");
+        let touchStartX = 0;
+        box.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        box.addEventListener("touchend", (e) => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 65) {
+            if (dx > 0) { setItemStatus(item.id, "mastered"); stepCard(1); }
+            else { setItemStatus(item.id, "weak"); stepCard(1); }
+          }
+        }, { passive: true });
+
+        box.onclick = (e) => {
+          if (e.target.closest("#fcControls")) return;
+          state.cards.flipped = !state.cards.flipped;
+          renderCard();
+        };
+        $("fcPrev").onclick = () => stepCard(-1);
+        $("fcNext").onclick = () => stepCard(1);
+        $("fcWeak").onclick = () => { setItemStatus(item.id, "weak"); stepCard(1); };
+        $("fcMaster").onclick = () => { setItemStatus(item.id, "mastered"); stepCard(1); };
+      }
+
+      function stepCard(delta) {
+        const next = state.cards.index + delta;
+        if (next >= 0 && next < state.cards.list.length) {
+          state.cards.index = next;
+          state.cards.flipped = false;
+          renderCard();
+        }
+      }
+
+      // ===== 年代順並び替え（sort_year完全対応） =====
+      function initOrderGame() {
+        const valid = state.filtered.filter((x) => typeof x.year_num === "number" && !Number.isNaN(x.year_num));
+        const picked = [];
+        const usedYears = new Set();
+        for (const cand of shuffle(valid)) {
+          const sy = cand._sortYear;
+          if (!usedYears.has(sy)) {
+            usedYears.add(sy);
+            picked.push(cand);
+            if (picked.length === 4) break;
+          }
+        }
+        state.order = { items: picked, picked: [], checked: false };
+        renderOrderGame();
+      }
+
+      function renderOrderGame() {
+        const stage = $("orderStage");
+        const { items, picked, checked } = state.order;
+        if (items.length < 4) {
+          stage.innerHTML = `<div class="panel muted">並び替え問題を作るには異なる年代の項目が4件以上必要だよ。フィルターを広げてね！</div>`;
+          return;
+        }
+
+        const correctOrder = [...items].sort((a, b) => a._sortYear - b._sortYear);
+        const isAllCorrect = checked && picked.every((id, idx) => id === correctOrder[idx].id);
+
+        stage.innerHTML = `
+          <div class="quiz-card">
+            <div style="font-weight:700; margin-bottom:12px;">
+              古い順（1 → 2 → 3 → 4）にタップして並べてください
+            </div>
+            <div class="choices" id="orderList"></div>
+            <div class="row" style="justify-content:space-between; margin-top:14px;">
+              <button class="btn btn-sm" id="btnOrderClear" ${checked ? "disabled" : ""}>選択をやり直す</button>
+              <div class="row">
+                ${!checked
+                  ? `<button class="btn btn-primary" id="btnOrderCheck" ${picked.length < 4 ? "disabled" : ""}>答え合わせ</button>`
+                  : `<button class="btn btn-primary" id="btnOrderNext">次の問題 →</button>`
+                }
+              </div>
+            </div>
+            ${checked ? `
+              <div class="explain-box" style="margin-top:14px;">
+                <div style="font-weight:800; color:${isAllCorrect ? "var(--ok)" : "var(--bad)"};">
+                  ${isAllCorrect ? "パーフェクト！年代感覚バッチリ！" : "惜しい！正しい年代順をチェックしよう"}
+                </div>
+                ${correctOrder.map((it, i) => `
+                  <div class="ex-row">
+                    <strong>${i + 1}. [${esc(it.era || `${it.year_num}年`)}] ${esc(getTitle(it))}</strong><br/>
+                    <span class="muted">${esc(getSummary(it))}</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        const listEl = $("orderList");
+        items.forEach((it) => {
+          const pos = picked.indexOf(it.id);
+          const div = document.createElement("div");
+          div.className = `order-item ${pos !== -1 ? "picked" : ""}`;
+          div.innerHTML = `
+            <div>
+              <div style="font-weight:700;">${esc(getTitle(it))}</div>
+              <div class="muted" style="font-size:0.8rem;">${esc(it.domain || "")} / ${esc(it.region || it.sub_domain || "")}</div>
+              ${checked ? `<div style="font-size:0.8rem; color:var(--accent); font-weight:700;">時期: ${esc(it.era || `${it.year_num}年`)}</div>` : ""}
+            </div>
+            <div>${pos !== -1 ? `<span class="order-num">${pos + 1}</span>` : `<span class="badge">未選択</span>`}</div>
+          `;
+          if (!checked) {
+            div.onclick = () => {
+              const idx = state.order.picked.indexOf(it.id);
+              if (idx !== -1) state.order.picked.splice(idx, 1);
+              else if (state.order.picked.length < 4) state.order.picked.push(it.id);
+              renderOrderGame();
+            };
+          }
+          listEl.appendChild(div);
+        });
+
+        $("btnOrderClear").onclick = () => { state.order.picked = []; renderOrderGame(); };
+        if (!checked) {
+          $("btnOrderCheck").onclick = () => {
+            state.order.checked = true;
+            const ok = state.order.picked.every((id, idx) => id === correctOrder[idx].id);
+            if (!ok) {
+              for (const it of items) {
+                if (state.progress[it.id] !== "mastered") setItemStatus(it.id, "weak");
+              }
+            }
+            renderOrderGame();
+          };
+        } else {
+          $("btnOrderNext").onclick = initOrderGame;
+        }
+      }
+
+      // ===== 辞書・年表 =====
+      function renderDict() {
+        const listEl = $("dictList");
+        const sort = $("dictSort").value;
+        const arr = [...state.filtered];
+        if (sort === "chrono_asc") arr.sort((a, b) => a._sortYear - b._sortYear);
+        else if (sort === "chrono_desc") arr.sort((a, b) => b._sortYear - a._sortYear);
+        else arr.sort((a, b) => a.id.localeCompare(b.id));
+
+        const slice = arr.slice(0, state.dictLimit);
+        if (!slice.length) {
+          listEl.innerHTML = `<div class="panel muted">一致する項目がありません。</div>`;
+          $("btnLoadMore").classList.add("hidden");
+          return;
+        }
+
+        listEl.innerHTML = slice.map((item) => {
+          const st = state.progress[item.id] || "unseen";
+          const stBadge = st === "mastered"
+            ? `<span class="badge" style="color:var(--ok);border-color:var(--ok);">習得</span>`
+            : (st === "weak" ? `<span class="badge" style="color:var(--warn);border-color:var(--warn);">苦手</span>` : "");
+          return `
+            <details class="dict-card">
+              <summary>
+                <div>
+                  <span class="badge" style="margin-right:6px;">${esc(item.era || (item.year_num ?? "年代不明"))}</span>
+                  <span class="dict-title">${esc(getTitle(item))}</span>
+                </div>
+                <div class="row">
+                  ${stBadge}
+                  <span class="badge ${item._level === "二次・難関" ? "badge-todai" : "badge-kyote"}">${esc(item._level)}</span>
+                  <span class="badge">${esc(item.domain || "")}</span>
+                </div>
+              </summary>
+              <div class="dict-body">
+                <div><strong>核心：</strong>${esc(getSummary(item))}</div>
+                ${item._isCulture && item.figure ? `<div><strong>作者・人物：</strong>${esc(item.figure)} / <strong>文化名：</strong>${esc(item.culture_name || "")}</div>` : ""}
+                ${item.kyote_trap ? `<div class="ex-trap"><strong>共テ対策：</strong>${esc(item.kyote_trap)}</div>` : ""}
+                ${item.why_background ? `<div><strong>背景（Why）：</strong>${esc(item.why_background)}</div>` : ""}
+                ${item.foreign_relation ? `<div><strong>対外・連動関係：</strong>${esc(item.foreign_relation)}</div>` : ""}
+                ${item.essay_point ? `<div class="ex-essay"><strong>東大論述視点：</strong>${esc(item.essay_point)}</div>` : ""}
+                <div class="row" style="justify-content:space-between;">
+                  <span class="muted" style="font-size:0.75rem;">ID: ${esc(item.id)} (${esc(item._source)})</span>
+                  <div class="row">
+                    <button class="btn btn-sm btn-warn" data-set-st="weak" data-id="${esc(item.id)}">苦手</button>
+                    <button class="btn btn-sm btn-ok" data-set-st="mastered" data-id="${esc(item.id)}">習得済</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("button[data-set-st]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            setItemStatus(btn.dataset.id, btn.dataset.setSt);
+            renderDict();
+          };
+        });
+
+        const moreBtn = $("btnLoadMore");
+        if (arr.length > state.dictLimit) {
+          moreBtn.classList.remove("hidden");
+          moreBtn.textContent = `さらに50件表示（残り ${arr.length - state.dictLimit} 件）`;
+        } else {
+          moreBtn.classList.add("hidden");
+        }
+      }
+
+      // ===== イベント配線 =====
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          ["quiz", "cards", "order", "dict"].forEach((t) => {
+            $(`tab-${t}`).classList.toggle("hidden", t !== state.activeTab);
+          });
+          if (state.activeTab === "cards") initCards();
+          if (state.activeTab === "order") initOrderGame();
+          if (state.activeTab === "dict") renderDict();
+        };
       });
-    }
 
-    // Bootstrap
-    applyThemeAndMode();
-    applyRestoredControls();
-    loadLocalAdditions();
-    loadRemoteData(false);
+      $("levelSelect").onchange = (e) => { state.filters.level = e.target.value; applyFilters(); };
+      $("statusSelect").onchange = (e) => { state.filters.status = e.target.value; applyFilters(); };
+      $("typeSelect").onchange = (e) => { state.filters.type = e.target.value; applyFilters(); };
+      $("dictSearch").oninput = (e) => { state.filters.search = e.target.value; applyFilters(); };
+      $("dictSort").onchange = renderDict;
+      $("btnLoadMore").onclick = () => { state.dictLimit += 50; renderDict(); };
+
+      $("btnToggleFilters").onclick = () => {
+        const body = $("filterBody");
+        const hidden = body.classList.toggle("hidden");
+        $("btnToggleFilters").textContent = hidden ? "開く" : "折りたたむ";
+      };
+
+      $("btnResetFilters").onclick = () => {
+        state.filters = { region: "all", domain: "all", era: "all", level: "all", status: "all", type: "all", search: "" };
+        $("levelSelect").value = "all";
+        $("statusSelect").value = "all";
+        $("typeSelect").value = "all";
+        $("dictSearch").value = "";
+        buildFilterChips();
+        applyFilters();
+      };
+
+      $("btnStartQuiz").onclick = () => startQuiz();
+      $("btnResumeQuiz").onclick = () => {
+        const saved = loadJson(STORAGE_QUIZ_SAVE, null);
+        if (saved) startQuiz(saved);
+      };
+      $("btnDiscardQuiz").onclick = clearQuizSession;
+      $("btnStartCards").onclick = initCards;
+      $("cardOrder").onchange = initCards;
+      $("btnNewOrder").onclick = initOrderGame;
+      $("btnReload").onclick = loadAllData;
+
+      // 履歴バックアップ / 復元
+      $("btnExport").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `worldhist_progress_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      };
+      $("btnImport").onclick = () => $("importFile").click();
+      $("importFile").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const obj = JSON.parse(await file.text());
+          state.progress = { ...state.progress, ...obj };
+          saveProgress();
+          applyFilters();
+          alert("学習履歴を復元したよ！");
+        } catch {
+          alert("JSONの読み込みに失敗しました。");
+        }
+        e.target.value = "";
+      };
+
+      // PCキーボード操作（暗記カード）
+      window.addEventListener("keydown", (e) => {
+        if (state.activeTab !== "cards" || !state.cards.list.length) return;
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        const cur = state.cards.list[state.cards.index];
+        if (e.code === "Space") { e.preventDefault(); state.cards.flipped = !state.cards.flipped; renderCard(); }
+        else if (e.code === "ArrowRight") { setItemStatus(cur.id, "mastered"); stepCard(1); }
+        else if (e.code === "ArrowLeft") { setItemStatus(cur.id, "weak"); stepCard(1); }
+      });
+
+      // PWA Service Worker 登録
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      loadAllData();
+    })();
   </script>
 </body>
 </html>
